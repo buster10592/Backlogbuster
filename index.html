@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Backlog Buster</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121130;--card:#1d1b45;--ink:#eeedff;--soft:#aeabd8;--line:#38356e;--brand:#9a91ff;--on:#121130;--hi:#ffd84d;--hiink:#2b2300;--ok:#4fd6a0;--bad:#ff8b92;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:var(--brand)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:20px 16px 48px}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.15;margin:0 0 10px}
+h1{font-size:2.3rem}h2{font-size:1.5rem}
+p{margin:0 0 14px}small,.soft{color:var(--soft)}
+.note{background:var(--hi);color:var(--hiink);padding:12px 14px;border-radius:4px 16px 4px 16px;font-weight:700;margin:14px 0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.bar{display:flex;gap:6px;margin:16px 0}.bar i{flex:1;height:10px;border-radius:9px;background:var(--line)}.bar i.on{background:var(--brand)}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;max-width:100%}
+input[type=text],input[type=number],textarea{width:100%}
+input[type=range]{width:100%;accent-color:var(--brand);padding:0;border:0}
+label{display:block;font-weight:700;margin:12px 0 6px}
+button{cursor:pointer;font-weight:700}
+button.go{background:var(--brand);border-color:var(--brand);color:var(--on)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pick button{flex:1;min-width:90px}.pick button[aria-pressed=true]{background:var(--hi);color:var(--hiink);border-color:var(--hi)}
+.ch{display:flex;gap:8px;align-items:center;margin-top:8px}.ch span{flex:1;overflow-wrap:anywhere}
+.ch button{padding:5px 10px;font-size:.85rem}.ch .done{color:var(--ok);border-color:var(--ok)}
+.tower{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.tower b{width:26px;height:20px;border-radius:5px}.tower b.clear{background:var(--ok)!important}
+details{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+details.today{border-color:var(--brand)}summary{cursor:pointer;font-weight:700}
+.task{display:flex;gap:10px;margin:10px 0 0;font-weight:400}.task input{width:22px;height:22px;flex:none;accent-color:var(--ok)}
+.task input:checked+span{text-decoration:line-through;color:var(--soft)}
+.err{color:var(--bad);font-weight:700}
+progress{width:100%;height:16px;accent-color:var(--ok)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const KEY='backlog-buster-v1',app=document.getElementById('app');
+const PACE={easy:['I get it easily',75,45],some:['I need a little effort',135,60],hard:['I have to study very hard',195,75]};
+const COL=['#4b3fe4','#e8590c','#0c8599','#c2255c','#a66f00','#7048e8'];
+const fresh=()=>({step:0,subs:[{name:'',ch:[]}],days:30,hours:3,at:'17:00',pace:'some',cls:'',exam:'',teacher:'',start:0,tick:{}});
+let S=fresh(),err='',sure=false;
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+if(S.v!==2){S.tick={};S.v=2}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hrs=m=>+(m/60).toFixed(2)+' h';
+const pending=()=>S.subs.reduce((n,s)=>n+s.ch.filter(c=>!c.done).length,0);
+const rest=(d,n)=>n>=7&&d%7===0;
+const studyDays=n=>n-(n>=7?Math.floor(n/7):0);
+
+function build(){
+  const lists=S.subs.map((s,i)=>s.ch.map((c,j)=>({c,id:i+'.'+j,i,s:s.name||'Subject '+(i+1)})).filter(x=>!x.c.done));
+  const queue=[];
+  for(let k=0;lists.some(l=>k<l.length);k++)lists.forEach(l=>l[k]&&queue.push(l[k]));
+  const P=PACE[S.pace],tasks=[];
+  queue.forEach(q=>{
+    const top=q.c.top&&q.c.top.length?q.c.top:['Full chapter'],each=m=>Math.max(5,Math.round(m/top.length/5)*5);
+    top.forEach((x,k)=>tasks.push({...q,x,learn:1,type:'Watch the lecture',m:each(P[1])},{...q,x,ask:q.c.q&&q.c.q[k],type:'Practise questions',m:each(P[2])}));
+  });
+  const total=tasks.reduce((n,t)=>n+t.m,0),perStudy=S.hours*50,days=[];
+  for(let d=1;d<=S.days;d++){
+    const rev=rest(d,S.days)||!tasks.length,items=[];
+    for(let hr=0;hr<Math.ceil(S.hours);hr++){
+      const len=Math.min(60,(S.hours-hr)*60),study=Math.round(len*5/6);
+      let at=hr*60,cap=study;
+      if(rev){
+        items.push({hr,at,m:study,rev:['Re-read your notes and formulas from this week','Redo the questions you got wrong',S.exam?'Take a timed mock test and check it':'Test yourself without notes, then check'][hr%3]});
+      }else while(cap>0&&tasks.length){
+        const t=tasks[0],take=Math.min(t.m,cap);
+        items.push({hr,at,id:t.id,i:t.i,s:t.s,name:t.c.t,x:t.x,type:t.type,learn:t.learn,ask:t.ask,m:take});
+        at+=take;t.m-=take;cap-=take;if(!t.m)tasks.shift();
+      }
+      if((rev||cap<study)&&len>study)items.push({hr,at:hr*60+study,m:len-study,brk:1});
+    }
+    days.push({d,items,rev});
+    if(rev&&!rest(d,S.days))break;
+  }
+  let need=1;while(studyDays(need)*perStudy<total)need++;
+  return{queue,days,total,need,left:new Set(tasks.map(t=>t.id)),
+    perDay:Math.ceil(total/studyDays(S.days)/50*2)/2};
+}
+function guide(ch,mins,left){
+  const n=/^Class/i.test(S.cls)?parseInt(S.cls.replace(/\D/g,'')):99,lv=n<=5?0:n<=8?1:2;
+  const have=studyDays(left)*S.hours*50,m=!ch?2:left<=10||mins>have?0:mins<have/2?2:1;
+  return{speed:[['1x','1x','1x'],['1.5x','1.5x','1.25x'],['2x','2x','1.5x']][lv][m],
+    title:['Rush mode','Steady mode','Strong basics mode'][m],
+    learn:['Catch only the main idea of the important topics.','Get the main idea. Details come in question practice.','Understand it fully and write short notes.'][m],
+    ask:[lv?'Do the most asked and previous year questions first. Leave very long ones for later.':'Do the questions your teacher marked first.','Do solved examples first, then the exercises.',lv?'Try every question type, including the hard ones.':'Do all the textbook questions, then explain one to someone.'][m],
+    tip:lv?'':' Ask a parent or teacher to sit with you for difficult topics.'}
+}
+function clock(m){const[a,b]=S.at.split(':').map(Number),t=(a*60+b+m)%1440,H=Math.floor(t/60);return(H%12||12)+':'+String(t%60).padStart(2,'0')+(H<12?' am':' pm')}
+
+let busy=false,note='';
+const missing=()=>S.subs.flatMap((s,i)=>s.ch.map((c,j)=>({id:i+'.'+j,c,s:s.name})).filter(x=>!x.c.done&&!(x.c.top&&x.c.top.length&&x.c.q)));
+async function topics(){
+  const list=missing();if(busy||!list.length)return;
+  busy=true;note='';draw();
+  try{
+    const sample=window.claude?await claude.use('sample'):null;
+    if(!sample)throw 0;
+    for(let k=0;k<list.length;k+=20){
+      const part=list.slice(k,k+20);
+      const out=await sample.json('Class or course: '+(S.cls||'not given')+'. Exam: '+(S.exam||'not given')+'.\nFor each chapter below give 3 to 6 short study topics in textbook order, each with the types of questions to practise for it (under 15 words, suited to the class and exam). If a chapter already has topics, keep them in the same order. Reply with only a JSON object that maps each id to an array of [topic, question types] pairs.\n'+JSON.stringify(part.map(x=>({id:x.id,subject:x.s,chapter:x.c.t,topics:x.c.top&&x.c.top.length?x.c.top:undefined}))));
+      part.forEach(x=>{const r=out[x.id];if(!Array.isArray(r))return;
+        if(!(x.c.top&&x.c.top.length)){x.c.top=r.slice(0,6).map(p=>String(p[0]));S.tick={}}
+        x.c.q=x.c.top.map((_,n)=>String(r[n]&&r[n][1]||''))});
+    }
+  }catch(e){note='Automatic topics aren’t available right now. You can type them yourself: tap Edit details, remove the chapter and add it as “Chapter: topic 1, topic 2”.'}
+  busy=false;draw();
+}
+
+function view(){
+  if(S.step===4)return plan();
+  const bar='<div class="bar" aria-label="Step '+(S.step+1)+' of 4">'+[0,1,2,3].map(i=>'<i class="'+(i<=S.step?'on':'')+'"></i>').join('')+'</div>';
+  let h='';
+  if(S.step===0){
+    h='<h2>What’s pending?</h2><p class="soft">Add chapters in book order, one per line. Type the topics after a colon. Then mark the ones you’ve already finished.</p>'+
+    S.subs.map((s,i)=>'<div class="card" style="border-top:8px solid '+COL[i%6]+'"><input type="text" aria-label="Subject name" placeholder="Subject, e.g. Physics" data-name="'+i+'" value="'+esc(s.name)+'">'+
+      s.ch.map((c,j)=>'<div class="ch"><span>'+(j+1)+'. '+esc(c.t)+'</span><button class="'+(c.done?'done':'')+'" data-a="flip" data-i="'+i+'" data-j="'+j+'">'+(c.done?'✓ Complete':'Pending')+'</button><button data-a="del" data-i="'+i+'" data-j="'+j+'" aria-label="Remove chapter">×</button></div>').join('')+
+      '<label for="t'+i+'">Add chapters</label><textarea id="t'+i+'" rows="3" placeholder="Motion&#10;Gravitation: free fall, mass and weight"></textarea><button data-a="add" data-i="'+i+'">Add chapters</button></div>').join('')+
+    '<button data-a="sub">+ Add another subject</button>';
+  }
+  if(S.step===1)h='<h2>How many days?</h2><p class="soft">Days left, or the number of days you want to finish in.</p><div class="row pick">'+[15,30,45,60,90].map(n=>'<button data-a="days" data-v="'+n+'" aria-pressed="'+(S.days===n)+'">'+n+' days</button>').join('')+'</div><label for="d">Or type your own</label><input id="d" type="number" min="1" max="365" value="'+S.days+'">';
+  if(S.step===2)h='<h2>How do you learn?</h2><p class="soft">Be honest. This decides how much time each chapter gets.</p><div class="row pick">'+Object.entries(PACE).map(([k,p])=>'<button data-a="pace" data-v="'+k+'" aria-pressed="'+(S.pace===k)+'">'+p[0]+'</button>').join('')+'</div><label for="h">Study time per day: <output id="ho">'+S.hours+' h</output></label><input id="h" type="range" min="0.5" max="12" step="0.5" value="'+S.hours+'"><label for="at">When do you start studying?</label><input id="at" type="time" value="'+S.at+'"><p class="soft">Each hour is 50 minutes of study and a 10-minute break.</p>';
+  if(S.step===3)h='<h2>What’s it for?</h2><label for="c">Your class</label><select id="c"><option value="">Choose your class</option>'+[...Array.from({length:12},(_,n)=>'Class '+(n+1)),'College','Other'].map(o=>'<option'+(S.cls===o?' selected':'')+'>'+o+'</option>').join('')+'</select><label for="e">Exam you’re preparing for (optional)</label><input id="e" type="text" placeholder="e.g. Finals, JEE, NEET" value="'+esc(S.exam)+'"><label for="tc">Favourite teacher or channel (optional)</label><input id="tc" type="text" value="'+esc(S.teacher)+'"><p class="note">This website is for clearing your backlog, but it only works if you stay consistent with the plan.</p>';
+  return(S.step===0?'<h1>Clear your backlog, one block at a time</h1><p class="note">Thinking about not having studied in the past won’t change anything. Start from now.</p>':'')+bar+h+
+    '<p class="err" role="alert">'+err+'</p><div class="row">'+(S.step?'<button data-a="back">Back</button>':'')+'<button class="go" data-a="next">'+(S.step===3?'Make my plan':'Next')+'</button></div>';
+}
+
+function plan(){
+  const B=build(),done={},all={};let got=0;
+  B.days.forEach(day=>day.items.forEach((t,n)=>{if(!t.id)return;all[t.id]=(all[t.id]||0)+1;if(S.tick[day.d+'-'+n]){done[t.id]=(done[t.id]||0)+1;got+=t.m}}));
+  const full=id=>!B.left.has(id)&&done[id]===all[id];
+  const pct=Math.round(got/B.total*100)||0;
+  const msg=pct===100?'Backlog cleared. You did it! 🎉':pct>=60?'The finish line is close. 🚀':pct>=25?'Your pile is shrinking. Keep going! 💪':'Start with today’s first task. 🌱';
+  const today=Math.floor((new Date().setHours(0,0,0,0)-S.start)/864e5+.5)+1;
+  let h='<h1>Your comeback plan</h1><p class="note">Thinking about not having studied in the past won’t change anything. Start from now.</p><p class="soft">'+esc([S.cls,S.exam].filter(Boolean).join(', '))+'</p><div class="card"><b>'+pct+'% cleared. '+msg+'</b><progress max="100" value="'+pct+'"></progress><div class="tower">'+
+    B.queue.map(q=>'<b class="'+(full(q.id)?'clear':'')+'" style="background:'+COL[q.i%6]+'" title="'+esc(q.s+': '+q.c.t)+'"></b>').join('')+'</div><small>Each block is a pending chapter. It turns green when you finish it.</small></div>';
+  const ch=B.queue.filter(q=>!full(q.id)).length,left=Math.max(0,S.days-Math.max(1,today)+1),G=guide(ch,B.total-got,left);
+  h+='<div class="card"><h2>'+G.title+'</h2><p><b>'+ch+' chapter(s) pending, '+left+' day(s) left.</b></p><p>'+(left?'Watch lectures at '+G.speed+'. '+G.learn+' '+G.ask+G.tip:'Your planned days are over. Tap Edit details and set new days.')+'</p></div>';
+  if(busy)h+='<p class="note" role="status">Finding the topics in your chapters…</p>';
+  else if(window.claude&&missing().length)h+=(note?'<p class="err">'+note+'</p>':'')+'<p><button class="go" data-a="topics">Get topic-wise plan</button></p>';
+  else h+='';
+  if(B.left.size)h+='<p class="note">This doesn’t fit yet: '+B.left.size+' chapter(s) would be left over. You need about '+B.need+' days at '+S.hours+' h a day'+(B.perDay<=12?', or '+B.perDay+' h a day for '+S.days+' days':'')+'.</p>';
+  h+='<p class="note">Consistency beats long, rare study sessions. Tick each task only when you’ve really done it.</p>';
+  h+=B.days.map(day=>{
+    const date=new Date(S.start);date.setDate(date.getDate()+day.d-1);
+    let last=-1;
+    return'<details data-d="'+day.d+'" class="'+(day.d===today?'today':'')+'"'+(day.d===Math.max(1,today)?' open':'')+'><summary>Day '+day.d+', '+date.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+(day.rev?' (revision)':'')+(day.d===today?' (today)':'')+'</summary>'+
+    day.items.map((t,n)=>{
+      let head='';if(t.hr!==last){last=t.hr;head='<h3 style="margin:14px 0 0;font-size:1rem">Hour '+(t.hr+1)+'</h3>'}
+      const time='<small>'+clock(t.at)+' to '+clock(t.at+t.m)+'</small><br>';
+      if(t.brk)return head+'<p class="soft" style="margin:8px 0 0">'+time+'Break: water and a stretch</p>';
+      const k=day.d+'-'+n;
+      return head+'<label class="task"><input type="checkbox" data-k="'+k+'"'+(S.tick[k]?' checked':'')+'><span>'+time+(t.rev?t.rev:'<b style="color:var(--brand)">'+t.type+(t.learn?' at '+G.speed:'')+'</b>: '+esc(t.x)+'<br><small>'+esc(t.s+', '+t.name)+'</small><br><small>'+(t.learn?G.learn+' <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent([S.teacher,S.cls,t.s,t.name,t.x,'lecture'].filter(Boolean).join(' '))+'">Find the lecture</a>':'Question types: '+esc(t.ask||'solved examples, then textbook exercises'+(S.exam?', then previous year '+S.exam+' questions':''))+'<br>'+G.ask)+'</small>')+'</span></label>'}).join('')+'</details>'}).join('');
+  return h+'<div class="row"><button data-a="edit">Edit details (resets ticks)</button><button data-a="reset">'+(sure?'Tap again to erase everything':'Start over')+'</button></div>';
+}
+
+function draw(){app.innerHTML=view();save()}
+app.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.name!==undefined)S.subs[t.dataset.name].name=t.value;
+  if(t.id==='d')S.days=Number(t.value);
+  if(t.id==='h'){S.hours=Number(t.value);document.getElementById('ho').textContent=t.value+' h'}
+  if(t.id==='at'&&t.value)S.at=t.value;
+  if(t.id==='c')S.cls=t.value;
+  if(t.id==='e')S.exam=t.value;
+  if(t.id==='tc')S.teacher=t.value;
+  save()});
+app.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;
+  S.tick[k]=e.target.checked;
+  const open=[...app.querySelectorAll('details[open]')].map(d=>d.dataset.d),y=scrollY;
+  draw();
+  app.querySelectorAll('details').forEach(d=>d.open=open.includes(d.dataset.d));
+  scrollTo(0,y)});
+function addFrom(i){const box=document.getElementById('t'+i);box.value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(line=>{const n=line.indexOf(':'),t=(n<0?line:line.slice(0,n)).trim(),top=n<0?[]:line.slice(n+1).split(',').map(x=>x.trim()).filter(Boolean);S.subs[i].ch.push({t,top,done:false})});box.value=''}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+  const{a,i,j,v}=b.dataset,y=scrollY;err='';let top=false;
+  if(a!=='reset')sure=false;
+  const typed=S.step===0?S.subs.map((_,n)=>document.getElementById('t'+n).value):[];
+  if(a==='add'){addFrom(i);typed[i]=''}
+  if(a==='flip')S.subs[i].ch[j].done=!S.subs[i].ch[j].done;
+  if(a==='del')S.subs[i].ch.splice(j,1);
+  if(a==='sub')S.subs.push({name:'',ch:[]});
+  if(a==='days')S.days=+v;
+  if(a==='pace')S.pace=v;
+  if(a==='back'){S.step--;top=true}
+  if(a==='next'){
+    if(S.step===0){S.subs.forEach((_,n)=>{addFrom(n);typed[n]=''});if(!pending())err='Add at least one pending chapter to continue.'}
+    if(S.step===1&&!(Number.isInteger(S.days)&&S.days>=1&&S.days<=365))err='Enter a whole number of days from 1 to 365.';
+    if(S.step===3&&!S.cls)err='Choose your class to continue.';
+    if(!err){S.step++;top=true;if(S.step===4){S.start=new Date().setHours(0,0,0,0);S.tick={}}}
+  }
+  if(a==='edit'){S.step=0;top=true}
+  if(a==='reset'){if(sure){S=fresh();sure=false;top=true}else sure=true}
+  draw();
+  if(S.step===0)typed.forEach((x,n)=>{const box=document.getElementById('t'+n);if(box&&x)box.value=x});
+  scrollTo(0,top?0:y);
+  if(a==='topics'||(a==='next'&&S.step===4))topics()});
+draw();
+</script>
+</body>
+</html>
