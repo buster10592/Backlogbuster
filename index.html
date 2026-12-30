@@ -56,36 +56,35 @@ header button{background:none;border:0;padding:8px}header nav{display:flex}nav b
 .tiles button:hover{border-color:var(--brand)}
 footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:.85rem}
 @media(min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}.tiles button{flex-direction:column}}
-</style>
-</head>
-<body>
-<header><button data-go="home" class="brand"><i>BB</i>Backlog Buster</button><nav><button data-go="app">Planner</button><button data-go="aibox">Assistant</button><button data-go="about">About</button></nav></header>
-<div id="home">
-<p class="eyebrow">Study planner for students</p>
-<h1>Clear your backlog with a plan you can follow.</h1>
-<p class="lead">It doesn’t matter if you wasted the past months. Start working from now.</p>
-<button class="go" data-go="app">Make my plan</button>
-<p class="soft intro">I made this website to help students with backlogs, huge or small. Tell it what’s pending and how much time you have, and get a plan topic by topic and hour by hour.</p>
-<div class="tiles">
-<button data-go="app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span><b>Backlog planner</b><small>Your chapters, turned into a daily timetable.</small></span></button>
-<button data-go="aibox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span><b>AI assistant</b><small>Simple answers, practice questions and analysis.</small></span></button>
-<button data-go="about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7v1"/></svg><span><b>About this website</b><small>How it works, its limits and your data.</small></span></button>
+
+:root{--bg:#070a1c;--card:#11142b;--line:#262a4a;--brand:#8b6dff;--on:#fff}
+main#app{padding:0;margin:0;max-width:720px}
+#side{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0b0e22;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+#side button{flex:1;border:0;background:none;font-size:.7rem;padding:6px 0;color:var(--soft)}#side button span{display:block;font-size:1.25rem}
+#side button[aria-current=page]{background:#2b1f63;color:#fff}
+.brand{display:block;font-weight:800;font-size:1.3rem}.brand em{color:#4d9fff;font-style:normal}.brand small{display:block;font-size:.75rem;font-weight:400}
+.wrap{max-width:1200px;margin:auto;padding:16px 14px 96px}.wrap>.brand{margin-bottom:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.stats div{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--c)}.stats b{display:block;font-size:1.7rem}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.grid .card{margin:0;background:var(--c,var(--card))}
+.line{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.meter{height:8px;background:var(--line);border-radius:9px;margin:4px 0 10px}.meter i{display:block;height:100%;border-radius:9px;background:var(--brand)}
+.bars{display:flex;gap:6px;align-items:flex-end;height:70px;text-align:center;font-size:.7rem}.bars div{flex:1}.bars i{display:block;background:var(--brand);border-radius:4px;min-height:3px}
+.msg{white-space:pre-wrap;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}.msg.me{background:#3d2a99;margin-left:15%}
+.page input,.page select,.page textarea{width:100%;margin-bottom:8px}
+@media(min-width:900px){
+#side{top:0;right:auto;width:220px;flex-direction:column;gap:6px;padding:20px 12px;border:0;border-right:1px solid var(--line)}
+#side button{flex:none;text-align:left;font-size:.95rem;padding:12px;display:flex;gap:12px}#side button span{font-size:1rem}
+.wrap{margin-left:220px;padding:24px}.wrap>.brand{position:fixed;left:24px;bottom:24px;width:180px}
+.stats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><div id="side"><button data-go="home"><span>🏠</span>Home</button><button data-go="tutor"><span>💬</span>AI Tutor</button><button data-go="plan"><span>📅</span>Planner</button><button data-go="quiz"><span>📝</span>Questions</button><button data-go="stats"><span>📊</span>Analysis</button><button data-go="about"><span>⚙️</span>About</button></div>
+<div class="wrap"><div class="brand">📖 Backlog+ <em>AI</em><small class="soft">Study Smarter, Not Harder</small></div>
+<div id="home" class="page"></div>
+<div id="plan" class="page" hidden><main id="app"></main></div>
+<div id="tutor" class="page" hidden><div class="card"><h2>AI Study Assistant</h2><p class="soft">Ask any doubt. Don’t type personal details; check answers with your book.</p><div id="chat" aria-live="polite"></div><textarea id="ask" rows="3" maxlength="2000" placeholder="Ask anything…"></textarea><button class="go" id="send">Send</button></div></div>
+<div id="quiz" class="page" hidden><div class="card"><h2>Question Generator</h2><label for="qs">Subject</label><input id="qs" list="subs"><datalist id="subs"></datalist><label for="qc">Chapter</label><input id="qc"><label for="qt">Question type</label><select id="qt"><option>MCQ</option><option>Short answer</option><option>Long answer</option><option>Numerical</option></select><label for="qn">Number</label><select id="qn"><option>5</option><option>10</option></select><button class="go" id="gen">Generate questions</button><p id="qo" class="msg" hidden></p></div></div>
+<div id="stats" class="page" hidden></div>
+<div id="about" class="page" hidden><div class="card"><h2>About this website</h2><p>Backlog+ AI helps students with backlogs, huge or small. It doesn’t matter if you wasted the past months. Start working from now.</p><p>AI can be wrong, its study times are estimates and it has a free daily limit.</p><p>Your plan is saved on this device. AI requests send your class, chapters and question to the AI service.</p></div></div>
 </div>
-<footer>Small steps every day. © 2026 Backlog Buster</footer>
-</div>
-<main id="app" hidden></main>
-<div id="about" hidden style="max-width:620px;margin:auto;padding:16px"><div class="card"><h2>About this website</h2>
-<p><b>What it does:</b> plans your backlog by subject, chapter and topic, with practice, breaks and revision.</p>
-<p><b>Limits:</b> AI can be wrong. Its study times are estimates, not checked against web reviews. The free AI has a daily limit.</p>
-<p style="margin:0"><b>Your data:</b> your plan is saved on this device. When you use AI, your class, chapters and question are sent to the AI service, so don’t type personal details.</p></div></div>
-<section id="aibox" hidden style="max-width:620px;margin:auto;padding:0 16px 48px"><div class="card">
-<h2>AI study helper</h2>
-<select id="mode" aria-label="What do you need?"><option value="Explain this doubt step by step with an example.">Ask a doubt</option><option value="Make a study plan for this request, day by day and topic by topic.">Plan from my request</option><option value="Write 5 practice questions from easy to hard. Put all answers at the end.">Question generator</option><option value="Analyse my backlog: what to do first, what is risky, and 3 actions for today.">Backlog analysis</option></select>
-<label for="ask">Your question or topic</label><textarea id="ask" rows="4" maxlength="2000"></textarea>
-<button class="go" id="send">Ask AI</button>
-<p id="ans" style="white-space:pre-wrap" role="status"></p>
-<small>AI can be wrong. Check answers with your book or teacher. Don’t type personal details.</small>
-</div></section>
 <script>
 const AI_URL='https://backlog-ai.ansh105922.workers.dev';
 async function ai(prompt){
@@ -259,18 +258,61 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
   scrollTo(0,top?0:y);
   if(a==='topics'||(a==='next'&&S.step===4))topics()});
 draw();
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;
-  ['home','app','aibox','about'].forEach(id=>document.getElementById(id).hidden=id!==b.dataset.go);
-  document.querySelectorAll('nav button').forEach(n=>n.setAttribute('aria-current',n.dataset.go===b.dataset.go?'page':'false'));scrollTo(0,0)});
-document.getElementById('send').onclick=async e=>{
-  const q=document.getElementById('ask').value.trim(),m=document.getElementById('mode'),out=document.getElementById('ans');
-  if(!q&&m.selectedIndex!==3){out.textContent='Type your question first.';return}
-  const info={class:S.cls,exam:S.exam,days:S.days,hoursPerDay:S.hours,pace:S.pace,pending:S.subs.flatMap(s=>s.ch.filter(c=>!c.done).map(c=>s.name+': '+c.t))};
-  e.target.disabled=true;out.textContent='Thinking…';
-  try{out.textContent=await ai(m.value+' Use very simple words and short steps.\nStudent details: '+JSON.stringify(info).slice(0,3000)+'\nRequest: '+q)}
-  catch(x){out.textContent=x.message||'AI is not available right now.'}
-  e.target.disabled=false;
-};
-</script>
-</body>
-</html>
+draw();
+const $=id=>document.getElementById(id),dk=d=>d.toDateString();
+function info(){
+  const subs=S.subs.filter(s=>s.ch.length),B=build(),full={};
+  if(S.step===4){const all={},done={};B.days.forEach(d=>d.items.forEach((t,n)=>{if(!t.id)return;all[t.id]=(all[t.id]||0)+1;if(S.tick[d.d+'-'+n])done[t.id]=(done[t.id]||0)+1}));Object.keys(all).forEach(id=>full[id]=!B.left.has(id)&&done[id]===all[id])}
+  const rows=S.subs.map((s,i)=>({name:s.name||'Subject '+(i+1),n:s.ch.length,d:s.ch.filter((c,j)=>c.done||full[i+'.'+j]).length})).filter(r=>r.n);
+  const n=rows.reduce((a,r)=>a+r.n,0),d=rows.reduce((a,r)=>a+r.d,0),log=S.log||{};
+  const week=[6,5,4,3,2,1,0].map(k=>{const x=new Date();x.setDate(x.getDate()-k);return{day:'SMTWTFS'[x.getDay()],m:log[dk(x)]||0}});
+  let streak=0;const x=new Date();if(!log[dk(x)])x.setDate(x.getDate()-1);while(log[dk(x)]>0){streak++;x.setDate(x.getDate()-1)}
+  return{B,rows,n,d,pct:n?Math.round(d/n*100):0,week,streak,hours:(week.reduce((a,w)=>a+w.m,0)/60).toFixed(1)};
+}
+const meters=r=>r.length?r.map(x=>{const p=Math.round(x.d/x.n*100);return'<div class="line"><span>'+esc(x.name)+'</span><b>'+p+'%</b></div><div class="meter"><i style="width:'+p+'%"></i></div>'}).join(''):'<p class="soft">Add your chapters to see progress.</p>';
+const card=(c,title,text,go,btn)=>'<div class="card" style="--c:'+c+'"><h2>'+title+'</h2>'+text+(go?'<button data-go="'+go+'">'+btn+' →</button>':'')+'</div>';
+function dash(){
+  const I=info(),today=Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-S.start)/864e5+.5));
+  const next=S.step===4?I.B.days.slice(today,today+7).map(d=>{const s=[...new Set(d.items.filter(t=>t.s).map(t=>t.s))],date=new Date(S.start);date.setDate(date.getDate()+d.d-1);return'<div class="line"><b>'+date.toLocaleDateString('en-GB',{weekday:'short'})+'</b><span style="flex:1">'+esc(s.join(', ')||'Revision')+'</span><span>'+S.hours+' h</span></div>'}).join(''):'';
+  const stat=(c,l,v,s)=>'<div style="--c:'+c+'">'+l+'<b>'+v+'</b><small>'+s+'</small></div>';
+  $('home').innerHTML='<h1>Welcome back! 👋</h1><p class="soft">Here’s your study overview.</p><div class="stats">'+stat('#221a45','Pending chapters',I.n-I.d,'Across '+I.rows.length+' subjects')+stat('#10244a','Study hours',I.hours,'Last 7 days')+stat('#0c2e2e','Completed',I.d,'Chapters')+stat('#33270f','Progress',I.pct+'%','Overall')+'</div><div class="grid">'+
+  card('#181236','💬 AI Study Assistant','<p>Ask any doubt and get simple explanations.</p>','tutor','Ask a doubt')+
+  card('#0b2224','📅 Smart Backlog Planner',next||'<p>Get an hour-by-hour, topic-wise schedule.</p>','plan',next?'View full plan':'Make my plan')+
+  card('#0d1b3b','📝 Question Generator','<p>Practice questions for any chapter.</p>','quiz','Generate')+
+  card('#261f10','📊 Backlog Analysis',meters(I.rows),'stats','Detailed report')+
+  card('','Study streak 🔥','<p><b style="font-size:2rem">'+I.streak+'</b> days</p><div class="bars">'+I.week.map(w=>'<div><i style="height:'+Math.min(50,w.m/4)+'px"></i>'+w.day+'</div>').join('')+'</div>')+
+  card('','Recent activity',(S.act||[]).map(a=>'<p>'+esc(a)+'</p>').join('')||'<p class="soft">Nothing yet. Tick your first task.</p>')+
+  card('#21164a','Need motivation? 💪','<p>Discipline today leads to success tomorrow. 🚀</p>')+'</div>';
+}
+function act(t){S.act=[t,...(S.act||[])].slice(0,4);save()}
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==id);
+  document.querySelectorAll('#side button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===id?'page':'false'));
+  if(id==='home')dash();
+  if(id==='quiz')$('subs').innerHTML=S.subs.map(s=>'<option value="'+esc(s.name)+'">').join('');
+  if(id==='stats'){const I=info(),weak=[...I.rows].sort((a,b)=>a.d/a.n-b.d/b.n)[0];$('stats').innerHTML='<div class="card"><h2>Backlog Analysis</h2>'+meters(I.rows)+(weak?'<p>Focus next on <b>'+esc(weak.name)+'</b>.</p><button class="go" id="deep">Get AI insights</button><p id="deepo" class="msg" hidden></p>':'')+'</div>'}
+  scrollTo(0,0);
+}
+const who=()=>'Class: '+(S.cls||'not given')+'. Exam: '+(S.exam||'none')+'. Use very simple words. ';
+async function run(btn,out,prompt){
+  btn.disabled=true;out.hidden=false;out.textContent='Thinking…';
+  try{out.textContent=await ai(who()+prompt);return true}catch(e){out.textContent=e.message||'AI is not available right now.';return false}finally{btn.disabled=false}
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go)go(b.dataset.go);
+  if(b.id==='send'){const q=$('ask').value.trim();if(!q)return;
+    const me=document.createElement('p'),out=document.createElement('p');me.className='msg me';out.className='msg';me.textContent=q;$('chat').append(me,out);$('ask').value='';
+    if(await run(b,out,'Explain step by step: '+q))act('💬 Asked: '+q.slice(0,60))}
+  if(b.id==='gen'){const s=$('qs').value.trim(),c=$('qc').value.trim();
+    if(!c){$('qo').hidden=false;$('qo').textContent='Type a chapter name first.';return}
+    if(await run(b,$('qo'),'Write '+$('qn').value+' '+$('qt').value+' practice questions on '+s+', chapter '+c+'. Put all answers at the end. Plain text.'))act('📝 Questions: '+c)}
+  if(b.id==='deep')run(b,$('deepo'),'Analyse this backlog progress and give 3 short actions for today: '+JSON.stringify(info().rows).slice(0,3000));
+});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;
+  const[d,n]=k.split('-').map(Number),t=build().days.find(x=>x.d===d).items[n],key=dk(new Date());
+  S.log=S.log||{};S.log[key]=Math.max(0,(S.log[key]||0)+(e.target.checked?t.m:-t.m));
+  if(e.target.checked)act('✅ Completed: '+(t.x||'Revision'));else save();
+},true);
+go('home');
+</script></body></html>
