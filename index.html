@@ -76,12 +76,21 @@ main#app{padding:0;margin:0;max-width:720px}
 #side button{flex:none;text-align:left;font-size:.95rem;padding:12px;display:flex;gap:12px}#side button span{font-size:1rem}
 .wrap{margin-left:220px;padding:24px}.wrap>.brand{position:fixed;left:24px;bottom:24px;width:180px}
 .stats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.art{width:100%;max-width:200px;display:block;margin:auto}
+.hero{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-radius:20px;padding:18px;background:linear-gradient(120deg,#2a1b6b,#0f2a55)}.hero h1{margin:0}
+.ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#171447 58%,transparent 60%),conic-gradient(#35d49a calc(var(--p)*1%),var(--line) 0);margin:auto}
+.grid .card{transition:transform .2s}.grid .card:hover{transform:translateY(-4px)}
+.opt{display:block;width:100%;text-align:left;margin-top:8px}.opt.yes{background:#0f6b48}.opt.no{background:#8c2b3a}
+.pop{position:fixed;top:-30px;font-size:1.5rem;pointer-events:none;z-index:9;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(100vh) rotate(300deg)}}
+@media(prefers-reduced-motion:reduce){.pop{display:none}.grid .card{transition:none}}
 </style></head><body><div id="side"><button data-go="home"><span>🏠</span>Home</button><button data-go="tutor"><span>💬</span>AI Tutor</button><button data-go="plan"><span>📅</span>Planner</button><button data-go="quiz"><span>📝</span>Questions</button><button data-go="stats"><span>📊</span>Analysis</button><button data-go="about"><span>⚙️</span>About</button></div>
 <div class="wrap"><div class="brand">📖 Backlog+ <em>AI</em><small class="soft">Study Smarter, Not Harder</small></div>
 <div id="home" class="page"></div>
-<div id="plan" class="page" hidden><main id="app"></main></div>
-<div id="tutor" class="page" hidden><div class="card"><h2>AI Study Assistant</h2><p class="soft">Ask any doubt. Don’t type personal details; check answers with your book.</p><div id="chat" aria-live="polite"></div><textarea id="ask" rows="3" maxlength="2000" placeholder="Ask anything…"></textarea><button class="go" id="send">Send</button></div></div>
-<div id="quiz" class="page" hidden><div class="card"><h2>Question Generator</h2><label for="qs">Subject</label><input id="qs" list="subs"><datalist id="subs"></datalist><label for="qc">Chapter</label><input id="qc"><label for="qt">Question type</label><select id="qt"><option>MCQ</option><option>Short answer</option><option>Long answer</option><option>Numerical</option></select><label for="qn">Number</label><select id="qn"><option>5</option><option>10</option></select><button class="go" id="gen">Generate questions</button><p id="qo" class="msg" hidden></p></div></div>
+<div id="plan" class="page" hidden><div class="card" style="max-width:620px;margin:0 auto 14px;text-align:center"><h2>Focus timer</h2><b id="clockv" style="font-size:2.6rem">25:00</b><div class="meter"><i id="clockbar" style="width:0"></i></div><button class="go" id="focus">Start</button> <button id="stop">Reset</button></div><main id="app"></main></div>
+<div id="tutor" class="page" hidden><div class="card"><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><rect x="55" y="35" width="70" height="60" rx="18" fill="#8b6dff"/><circle cx="76" cy="62" r="8" fill="#fff"/><circle cx="104" cy="62" r="8" fill="#fff"/><path d="M76 79q14 10 28 0" stroke="#fff" stroke-width="4" fill="none"/><path d="M90 35V18" stroke="#8b6dff" stroke-width="5"/><circle cx="90" cy="16" r="7" fill="#ffd84d"/><path d="M135 20h50v34h-30l-12 11v-11h-8z" fill="#4d9fff"/><text x="160" y="46" font-size="26" fill="#fff" text-anchor="middle">?</text></svg><h2>AI Study Assistant</h2><p class="soft">Ask any doubt. Don’t type personal details; check answers with your book.</p><div id="chat" aria-live="polite"></div><textarea id="ask" rows="3" maxlength="2000" placeholder="Ask anything…"></textarea><button class="go" id="send">Send</button></div></div>
+<div id="quiz" class="page" hidden><div class="card"><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><rect x="55" y="12" width="90" height="100" rx="10" fill="#eef0ff"/><circle cx="74" cy="36" r="8" fill="#35d49a"/><path d="M70 36l3 3 6-7" stroke="#fff" stroke-width="2" fill="none"/><rect x="90" y="32" width="42" height="7" rx="3" fill="#8b6dff"/><circle cx="74" cy="62" r="8" fill="#35d49a"/><path d="M70 62l3 3 6-7" stroke="#fff" stroke-width="2" fill="none"/><rect x="90" y="58" width="42" height="7" rx="3" fill="#8b6dff"/><circle cx="74" cy="88" r="8" fill="#35d49a"/><path d="M70 88l3 3 6-7" stroke="#fff" stroke-width="2" fill="none"/><rect x="90" y="84" width="42" height="7" rx="3" fill="#8b6dff"/></svg><h2>Question Generator</h2><label for="qs">Subject</label><input id="qs" list="subs"><datalist id="subs"></datalist><label for="qc">Chapter</label><input id="qc"><label for="qt">Question type</label><select id="qt"><option>MCQ</option><option>Short answer</option><option>Long answer</option><option>Numerical</option></select><label for="qn">Number</label><select id="qn"><option>5</option><option>10</option></select><button class="go" id="gen">Generate questions</button><p id="qo" class="msg" hidden></p><div id="mcq" aria-live="polite"></div></div></div>
 <div id="stats" class="page" hidden></div>
 <div id="about" class="page" hidden><div class="card"><h2>About this website</h2><p>Backlog+ AI helps students with backlogs, huge or small. It doesn’t matter if you wasted the past months. Start working from now.</p><p>AI can be wrong, its study times are estimates and it has a free daily limit.</p><p>Your plan is saved on this device. AI requests send your class, chapters and question to the AI service.</p></div></div>
 </div>
@@ -275,7 +284,7 @@ function dash(){
   const I=info(),today=Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-S.start)/864e5+.5));
   const next=S.step===4?I.B.days.slice(today,today+7).map(d=>{const s=[...new Set(d.items.filter(t=>t.s).map(t=>t.s))],date=new Date(S.start);date.setDate(date.getDate()+d.d-1);return'<div class="line"><b>'+date.toLocaleDateString('en-GB',{weekday:'short'})+'</b><span style="flex:1">'+esc(s.join(', ')||'Revision')+'</span><span>'+S.hours+' h</span></div>'}).join(''):'';
   const stat=(c,l,v,s)=>'<div style="--c:'+c+'">'+l+'<b>'+v+'</b><small>'+s+'</small></div>';
-  $('home').innerHTML='<h1>Welcome back! 👋</h1><p class="soft">Here’s your study overview.</p><div class="stats">'+stat('#221a45','Pending chapters',I.n-I.d,'Across '+I.rows.length+' subjects')+stat('#10244a','Study hours',I.hours,'Last 7 days')+stat('#0c2e2e','Completed',I.d,'Chapters')+stat('#33270f','Progress',I.pct+'%','Overall')+'</div><div class="grid">'+
+  $('home').innerHTML='<div class="hero"><div><h1>Welcome back! 👋</h1><p>Past months are gone. Win today.</p><button class="go" data-go="plan">Start today’s plan</button></div><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="60" r="56" fill="#24195a"/><rect x="38" y="88" width="90" height="14" rx="3" fill="#4d9fff"/><rect x="46" y="73" width="80" height="14" rx="3" fill="#ffb020"/><rect x="42" y="58" width="86" height="14" rx="3" fill="#35d49a"/><path d="M150 14c20 14 22 40 10 62h-20c-12-22-10-48 10-62z" fill="#eef0ff"/><circle cx="150" cy="40" r="8" fill="#8b6dff"/><path d="M140 62l-12 20 16-6M160 62l12 20-16-6" fill="#ff6b6b"/><path d="M143 78l7 24 7-24z" fill="#ffd84d"/></svg><div class="ring" style="--p:'+I.pct+'"><b>'+I.pct+'%</b></div></div><div class="stats">'+stat('#221a45','Pending chapters',I.n-I.d,'Across '+I.rows.length+' subjects')+stat('#10244a','Study hours',I.hours,'Last 7 days')+stat('#0c2e2e','Completed',I.d,'Chapters')+stat('#33270f','Progress',I.pct+'%','Overall')+'</div><div class="grid">'+
   card('#181236','💬 AI Study Assistant','<p>Ask any doubt and get simple explanations.</p>','tutor','Ask a doubt')+
   card('#0b2224','📅 Smart Backlog Planner',next||'<p>Get an hour-by-hour, topic-wise schedule.</p>','plan',next?'View full plan':'Make my plan')+
   card('#0d1b3b','📝 Question Generator','<p>Practice questions for any chapter.</p>','quiz','Generate')+
@@ -298,20 +307,42 @@ async function run(btn,out,prompt){
   btn.disabled=true;out.hidden=false;out.textContent='Thinking…';
   try{out.textContent=await ai(who()+prompt);return true}catch(e){out.textContent=e.message||'AI is not available right now.';return false}finally{btn.disabled=false}
 }
+let left=1500,timer=null;
+function showClock(){$('clockv').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('clockbar').style.width=(1500-left)/15+'%';$('focus').textContent=timer?'Pause':'Start'}
+function halt(){clearInterval(timer);timer=null}
+function party(){for(let k=0;k<18;k++){const s=document.createElement('span');s.className='pop';s.textContent=['🎉','⭐','✨','📘'][k%4];s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()*.4+'s';document.body.append(s);setTimeout(()=>s.remove(),2200)}}
+async function quiz(btn,s,c){
+  btn.disabled=true;$('mcq').textContent='Making your quiz…';$('qo').hidden=true;
+  try{const t=await ai(who()+'Write '+$('qn').value+' multiple choice questions on '+s+', chapter '+c+'. Reply with only a JSON array of {"q":question,"o":[4 options],"a":index of correct option from 0,"why":one short line}.');
+    const list=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1));let score=0,done=0;
+    $('mcq').innerHTML='<h3 id="score">Tap an answer</h3>'+list.map((x,i)=>'<div class="msg"><b>'+(i+1)+'. '+esc(x.q)+'</b>'+x.o.map((o,j)=>'<button class="opt" data-j="'+j+'">'+esc(o)+'</button>').join('')+'<small hidden>'+esc(x.why||'')+'</small></div>').join('');
+    [...$('mcq').querySelectorAll('.msg')].forEach((box,i)=>box.onclick=e=>{const b=e.target.closest('.opt');if(!b||box.dataset.done)return;box.dataset.done=1;done++;
+      const right=Number(list[i].a),ok=Number(b.dataset.j)===right;if(ok)score++;else b.classList.add('no');
+      box.querySelectorAll('.opt')[right]?.classList.add('yes');box.querySelector('small').hidden=false;
+      $('score').textContent='Score: '+score+' / '+list.length;if(done===list.length&&score===list.length)party()});
+    act('📝 Quiz: '+c)}
+  catch(x){$('mcq').textContent='Couldn’t make the quiz. Please try again.'}
+  btn.disabled=false;
+}
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go)go(b.dataset.go);
   if(b.id==='send'){const q=$('ask').value.trim();if(!q)return;
     const me=document.createElement('p'),out=document.createElement('p');me.className='msg me';out.className='msg';me.textContent=q;$('chat').append(me,out);$('ask').value='';
     if(await run(b,out,'Explain step by step: '+q))act('💬 Asked: '+q.slice(0,60))}
+  if(b.id==='focus'){if(timer)halt();else timer=setInterval(()=>{left--;if(left<=0){halt();left=1500;party()}showClock()},1000);showClock()}
+  if(b.id==='stop'){halt();left=1500;showClock()}
   if(b.id==='gen'){const s=$('qs').value.trim(),c=$('qc').value.trim();
     if(!c){$('qo').hidden=false;$('qo').textContent='Type a chapter name first.';return}
+    $('mcq').textContent='';
+    if($('qt').value==='MCQ')return quiz(b,s,c);
     if(await run(b,$('qo'),'Write '+$('qn').value+' '+$('qt').value+' practice questions on '+s+', chapter '+c+'. Put all answers at the end. Plain text.'))act('📝 Questions: '+c)}
   if(b.id==='deep')run(b,$('deepo'),'Analyse this backlog progress and give 3 short actions for today: '+JSON.stringify(info().rows).slice(0,3000));
 });
 document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;
   const[d,n]=k.split('-').map(Number),t=build().days.find(x=>x.d===d).items[n],key=dk(new Date());
   S.log=S.log||{};S.log[key]=Math.max(0,(S.log[key]||0)+(e.target.checked?t.m:-t.m));
+  if(e.target.checked)party();
   if(e.target.checked)act('✅ Completed: '+(t.x||'Revision'));else save();
 },true);
 go('home');
