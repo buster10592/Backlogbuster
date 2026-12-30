@@ -88,7 +88,7 @@ main#app{padding:0;margin:0;max-width:720px}
 </style></head><body><div id="side"><button data-go="home"><span>🏠</span>Home</button><button data-go="tutor"><span>💬</span>AI Tutor</button><button data-go="plan"><span>📅</span>Planner</button><button data-go="quiz"><span>📝</span>Questions</button><button data-go="stats"><span>📊</span>Analysis</button><button data-go="about"><span>💡</span>Help</button></div>
 <div class="wrap"><div class="brand">📖 Backlog+ <em>AI</em><small class="soft">Study Smarter, Not Harder</small></div>
 <div id="home" class="page"></div>
-<div id="plan" class="page" hidden><div class="card" style="max-width:620px;margin:0 auto 14px;text-align:center"><h2>Focus timer</h2><b id="clockv" style="font-size:2.6rem">25:00</b><div class="meter"><i id="clockbar" style="width:0"></i></div><button class="go" id="focus">Start</button> <button id="stop">Reset</button></div><main id="app"></main></div>
+<div id="plan" class="page" hidden><div class="card" style="max-width:620px;margin:0 auto 14px;text-align:center"><h2>Focus timer</h2><p class="soft" style="margin-bottom:10px">Choose how long you want to focus.</p><div class="row pick" id="timerChoices" style="justify-content:center;margin:0 0 16px"><button type="button" class="timer-preset" data-minutes="15" aria-pressed="false">15 min</button><button type="button" class="timer-preset" data-minutes="25" aria-pressed="true">25 min</button><button type="button" class="timer-preset" data-minutes="45" aria-pressed="false">45 min</button><button type="button" class="timer-preset" data-minutes="60" aria-pressed="false">60 min</button></div><div class="row" style="justify-content:center;margin-bottom:14px"><input id="customMinutes" type="number" min="1" max="180" inputmode="numeric" placeholder="Custom minutes" aria-label="Custom timer minutes" style="width:145px;margin:0"><button type="button" id="setCustom">Set</button></div><b id="clockv" style="font-size:2.6rem">25:00</b><div class="meter"><i id="clockbar" style="width:0"></i></div><button class="go" id="focus">Start</button> <button id="stop">Reset</button></div><main id="app"></main></div>
 <div id="tutor" class="page" hidden><div class="card"><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><rect x="55" y="35" width="70" height="60" rx="18" fill="#8b6dff"/><circle cx="76" cy="62" r="8" fill="#fff"/><circle cx="104" cy="62" r="8" fill="#fff"/><path d="M76 79q14 10 28 0" stroke="#fff" stroke-width="4" fill="none"/><path d="M90 35V18" stroke="#8b6dff" stroke-width="5"/><circle cx="90" cy="16" r="7" fill="#ffd84d"/><path d="M135 20h50v34h-30l-12 11v-11h-8z" fill="#4d9fff"/><text x="160" y="46" font-size="26" fill="#fff" text-anchor="middle">?</text></svg><h2>AI Study Assistant</h2><p class="soft">Ask any doubt. Don’t type personal details; check answers with your book.</p><div id="chat" aria-live="polite"></div><textarea id="ask" rows="3" maxlength="2000" placeholder="Ask anything…"></textarea><button class="go" id="send">Send</button></div></div>
 <div id="quiz" class="page" hidden><div class="card"><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><rect x="55" y="12" width="90" height="100" rx="10" fill="#eef0ff"/><circle cx="74" cy="36" r="8" fill="#35d49a"/><path d="M70 36l3 3 6-7" stroke="#fff" stroke-width="2" fill="none"/><rect x="90" y="32" width="42" height="7" rx="3" fill="#8b6dff"/><circle cx="74" cy="62" r="8" fill="#35d49a"/><path d="M70 62l3 3 6-7" stroke="#fff" stroke-width="2" fill="none"/><rect x="90" y="58" width="42" height="7" rx="3" fill="#8b6dff"/><circle cx="74" cy="88" r="8" fill="#35d49a"/><path d="M70 88l3 3 6-7" stroke="#fff" stroke-width="2" fill="none"/><rect x="90" y="84" width="42" height="7" rx="3" fill="#8b6dff"/></svg><h2>Question Generator</h2><label for="qs">Subject</label><input id="qs" list="subs"><datalist id="subs"></datalist><label for="qc">Chapter</label><input id="qc"><label for="qt">Question type</label><select id="qt"><option>MCQ</option><option>Short answer</option><option>Long answer</option><option>Numerical</option></select><label for="qn">Number</label><select id="qn"><option>5</option><option>10</option></select><button class="go" id="gen">Generate questions</button><p id="qo" class="msg" hidden></p><div id="mcq" aria-live="polite"></div></div></div>
 <div id="stats" class="page" hidden></div>
@@ -331,10 +331,25 @@ async function run(btn,out,prompt){
   btn.disabled=true;out.hidden=false;out.textContent='Thinking…';
   try{out.textContent=await ai(who()+prompt);return true}catch(e){out.textContent=e.message||'AI is not available right now.';return false}finally{btn.disabled=false}
 }
-let left=1500,timer=null;
-function showClock(){$('clockv').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('clockbar').style.width=(1500-left)/15+'%';$('focus').textContent=timer?'Pause':'Start'}
+let selectedMinutes=25,left=selectedMinutes*60,timer=null;
+function showClock(){
+  $('clockv').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  $('clockbar').style.width=((selectedMinutes*60-left)/(selectedMinutes*60))*100+'%';
+  $('focus').textContent=timer?'Pause':'Start';
+}
 function halt(){clearInterval(timer);timer=null}
+function chooseMinutes(minutes){
+  if(timer)halt();
+  selectedMinutes=minutes;left=minutes*60;
+  document.querySelectorAll('.timer-preset').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.minutes)===minutes?'true':'false'));
+  showClock();
+}
+function startClock(){
+  timer=setInterval(()=>{left--;if(left<=0){halt();left=0;showClock();party();return}showClock()},1000);
+  showClock();
+}
 function party(){for(let k=0;k<18;k++){const s=document.createElement('span');s.className='pop';s.textContent=['🎉','⭐','✨','📘'][k%4];s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()*.4+'s';document.body.append(s);setTimeout(()=>s.remove(),2200)}}
+showClock();
 async function quiz(btn,s,c){
   btn.disabled=true;$('mcq').textContent='Making your quiz…';$('qo').hidden=true;
   try{const t=await ai(who()+'Write '+$('qn').value+' multiple choice questions on '+s+', chapter '+c+'. Reply with only a JSON array of {"q":question,"o":[4 options],"a":index of correct option from 0,"why":one short line}.');
@@ -354,8 +369,17 @@ document.addEventListener('click',async e=>{
   if(b.id==='send'){const q=$('ask').value.trim();if(!q)return;
     const me=document.createElement('p'),out=document.createElement('p');me.className='msg me';out.className='msg';me.textContent=q;$('chat').append(me,out);$('ask').value='';
     if(await run(b,out,'Explain step by step: '+q))act('💬 Asked: '+q.slice(0,60))}
-  if(b.id==='focus'){if(timer)halt();else timer=setInterval(()=>{left--;if(left<=0){halt();left=1500;party()}showClock()},1000);showClock()}
-  if(b.id==='stop'){halt();left=1500;showClock()}
+  if(b.classList.contains('timer-preset'))chooseMinutes(Number(b.dataset.minutes));
+  if(b.id==='setCustom'){
+    const minutes=Number($('customMinutes').value);
+    if(Number.isInteger(minutes)&&minutes>=1&&minutes<=180)chooseMinutes(minutes);
+    else $('customMinutes').focus();
+  }
+  if(b.id==='focus'){
+    if(timer)halt();else if(left>0)startClock();
+    showClock();
+  }
+  if(b.id==='stop'){halt();left=selectedMinutes*60;showClock()}
   if(b.id==='gen'){const s=$('qs').value.trim(),c=$('qc').value.trim();
     if(!c){$('qo').hidden=false;$('qo').textContent='Type a chapter name first.';return}
     $('mcq').textContent='';
