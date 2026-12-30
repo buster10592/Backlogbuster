@@ -41,7 +41,22 @@ progress{width:100%;height:16px;accent-color:var(--ok)}
 </head>
 <body>
 <main id="app"></main>
+<section style="max-width:620px;margin:auto;padding:0 16px 48px"><div class="card">
+<h2>AI study helper</h2>
+<select id="mode" aria-label="What do you need?"><option value="Explain this doubt step by step with an example.">Ask a doubt</option><option value="Make a study plan for this request, day by day and topic by topic.">Plan from my request</option><option value="Write 5 practice questions from easy to hard. Put all answers at the end.">Question generator</option><option value="Analyse my backlog: what to do first, what is risky, and 3 actions for today.">Backlog analysis</option></select>
+<label for="ask">Your question or topic</label><textarea id="ask" rows="4" maxlength="2000"></textarea>
+<button class="go" id="send">Ask AI</button>
+<p id="ans" style="white-space:pre-wrap" role="status"></p>
+<small>AI can be wrong. Check answers with your book or teacher. Don’t type personal details.</small>
+</div></section>
 <script>
+const AI_URL='https://backlog-ai.ansh105922.workers.dev';
+async function ai(prompt){
+  if(!AI_URL)throw new Error('AI is not connected yet.');
+  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt.slice(0,6000)})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error);return d.text;
+}
+window.claude={use:async()=>AI_URL?{json:async p=>{const t=await ai(p);return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}}:null};
 const KEY='backlog-buster-v1',app=document.getElementById('app');
 const PACE={easy:['I get it easily',75,45],some:['I need a little effort',135,60],hard:['I have to study very hard',195,75]};
 const COL=['#4b3fe4','#e8590c','#0c8599','#c2255c','#a66f00','#7048e8'];
@@ -122,7 +137,7 @@ function view(){
   const bar='<div class="bar" aria-label="Step '+(S.step+1)+' of 4">'+[0,1,2,3].map(i=>'<i class="'+(i<=S.step?'on':'')+'"></i>').join('')+'</div>';
   let h='';
   if(S.step===0){
-    h='<h2>What’s pending?</h2><p class="soft">Add chapters in book order, one per line. Type the topics after a colon. Then mark the ones you’ve already finished.</p>'+
+    h='<h2>What’s pending?</h2><p class="soft">Add chapters in book order, one per line. Type topics after a colon, or let AI find them after you make the plan. Then mark the ones you’ve already finished.</p>'+
     S.subs.map((s,i)=>'<div class="card" style="border-top:8px solid '+COL[i%6]+'"><input type="text" aria-label="Subject name" placeholder="Subject, e.g. Physics" data-name="'+i+'" value="'+esc(s.name)+'">'+
       s.ch.map((c,j)=>'<div class="ch"><span>'+(j+1)+'. '+esc(c.t)+'</span><button class="'+(c.done?'done':'')+'" data-a="flip" data-i="'+i+'" data-j="'+j+'">'+(c.done?'✓ Complete':'Pending')+'</button><button data-a="del" data-i="'+i+'" data-j="'+j+'" aria-label="Remove chapter">×</button></div>').join('')+
       '<label for="t'+i+'">Add chapters</label><textarea id="t'+i+'" rows="3" placeholder="Motion&#10;Gravitation: free fall, mass and weight"></textarea><button data-a="add" data-i="'+i+'">Add chapters</button></div>').join('')+
@@ -205,6 +220,15 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
   scrollTo(0,top?0:y);
   if(a==='topics'||(a==='next'&&S.step===4))topics()});
 draw();
+document.getElementById('send').onclick=async e=>{
+  const q=document.getElementById('ask').value.trim(),m=document.getElementById('mode'),out=document.getElementById('ans');
+  if(!q&&m.selectedIndex!==3){out.textContent='Type your question first.';return}
+  const info={class:S.cls,exam:S.exam,days:S.days,hoursPerDay:S.hours,pace:S.pace,pending:S.subs.flatMap(s=>s.ch.filter(c=>!c.done).map(c=>s.name+': '+c.t))};
+  e.target.disabled=true;out.textContent='Thinking…';
+  try{out.textContent=await ai(m.value+'\nStudent details: '+JSON.stringify(info).slice(0,3000)+'\nRequest: '+q)}
+  catch(x){out.textContent=x.message||'AI is not available right now.'}
+  e.target.disabled=false;
+};
 </script>
 </body>
 </html>
