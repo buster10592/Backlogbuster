@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Backlog Buster</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#121130;--card:#1d1b45;--ink:#eeedff;--soft:#aeabd8;--line:#38356e;--brand:#9a91ff;--on:#121130;--hi:#ffd84d;--hiink:#2b2300;--ok:#4fd6a0;--bad:#ff8b92;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 a{color:var(--brand)}
@@ -37,11 +37,48 @@ details.today{border-color:var(--brand)}summary{cursor:pointer;font-weight:700}
 .task input:checked+span{text-decoration:line-through;color:var(--soft)}
 .err{color:var(--bad);font-weight:700}
 progress{width:100%;height:16px;accent-color:var(--ok)}
+.logo{width:96px;height:96px;margin:0 auto 12px;border-radius:50%;border:5px solid var(--hi);display:grid;place-items:center;font:800 2.2rem "Baloo 2",sans-serif;color:var(--brand)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tiles button{padding:16px 6px;line-height:1.25}.tiles span{display:block;font-size:2rem;margin-bottom:6px}
+[hidden]{display:none!important}
+
+:root{--bg:#0d1020;--card:#161a2e;--ink:#f1f3fb;--soft:#a3a9c2;--line:#282d47;--brand:#8f9bff;--on:#0d1020}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+h1,h2{font-family:inherit;font-weight:800;letter-spacing:-.02em}h1{font-size:2rem}h2{font-size:1.35rem}
+header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;max-width:900px;margin:auto;padding:12px 16px;border-bottom:1px solid var(--line)}
+header button{background:none;border:0;padding:8px}header nav{display:flex}nav button{color:var(--soft);font-size:.9rem}nav [aria-current=page]{color:var(--brand)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800}.brand i{font-style:normal;background:var(--brand);color:var(--on);border-radius:10px;padding:2px 8px}
+#home{max-width:900px;margin:auto;padding:40px 16px}#home h1{max-width:14em}
+.eyebrow{color:var(--brand);font-weight:700;margin-bottom:10px}.lead{font-size:1.1rem}.intro{max-width:34em;margin:24px 0}
+.card,details{border-width:1px;border-radius:14px}input,select,textarea,button{border-width:1px;border-radius:10px}
+.note{background:var(--card);color:var(--ink);border-left:3px solid var(--hi);border-radius:8px}
+.tiles{grid-template-columns:1fr}.tiles button{display:flex;gap:14px;text-align:left;padding:18px;border-radius:14px}
+.tiles span{font-size:1rem;margin:0}.tiles small{display:block;font-weight:400}.tiles svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--brand);stroke-width:1.8}
+.tiles button:hover{border-color:var(--brand)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:.85rem}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}.tiles button{flex-direction:column}}
 </style>
 </head>
 <body>
-<main id="app"></main>
-<section style="max-width:620px;margin:auto;padding:0 16px 48px"><div class="card">
+<header><button data-go="home" class="brand"><i>BB</i>Backlog Buster</button><nav><button data-go="app">Planner</button><button data-go="aibox">Assistant</button><button data-go="about">About</button></nav></header>
+<div id="home">
+<p class="eyebrow">Study planner for students</p>
+<h1>Clear your backlog with a plan you can follow.</h1>
+<p class="lead">It doesn’t matter if you wasted the past months. Start working from now.</p>
+<button class="go" data-go="app">Make my plan</button>
+<p class="soft intro">I made this website to help students with backlogs, huge or small. Tell it what’s pending and how much time you have, and get a plan topic by topic and hour by hour.</p>
+<div class="tiles">
+<button data-go="app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span><b>Backlog planner</b><small>Your chapters, turned into a daily timetable.</small></span></button>
+<button data-go="aibox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span><b>AI assistant</b><small>Simple answers, practice questions and analysis.</small></span></button>
+<button data-go="about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7v1"/></svg><span><b>About this website</b><small>How it works, its limits and your data.</small></span></button>
+</div>
+<footer>Small steps every day. © 2026 Backlog Buster</footer>
+</div>
+<main id="app" hidden></main>
+<div id="about" hidden style="max-width:620px;margin:auto;padding:16px"><div class="card"><h2>About this website</h2>
+<p><b>What it does:</b> plans your backlog by subject, chapter and topic, with practice, breaks and revision.</p>
+<p><b>Limits:</b> AI can be wrong. Its study times are estimates, not checked against web reviews. The free AI has a daily limit.</p>
+<p style="margin:0"><b>Your data:</b> your plan is saved on this device. When you use AI, your class, chapters and question are sent to the AI service, so don’t type personal details.</p></div></div>
+<section id="aibox" hidden style="max-width:620px;margin:auto;padding:0 16px 48px"><div class="card">
 <h2>AI study helper</h2>
 <select id="mode" aria-label="What do you need?"><option value="Explain this doubt step by step with an example.">Ask a doubt</option><option value="Make a study plan for this request, day by day and topic by topic.">Plan from my request</option><option value="Write 5 practice questions from easy to hard. Put all answers at the end.">Question generator</option><option value="Analyse my backlog: what to do first, what is risky, and 3 actions for today.">Backlog analysis</option></select>
 <label for="ask">Your question or topic</label><textarea id="ask" rows="4" maxlength="2000"></textarea>
@@ -77,7 +114,7 @@ function build(){
   for(let k=0;lists.some(l=>k<l.length);k++)lists.forEach(l=>l[k]&&queue.push(l[k]));
   const P=PACE[S.pace],tasks=[];
   queue.forEach(q=>{
-    const top=q.c.top&&q.c.top.length?q.c.top:['Full chapter'],each=m=>Math.max(5,Math.round(m/top.length/5)*5);
+    const top=q.c.top&&q.c.top.length?q.c.top:['Full chapter'],scale=q.c.min?q.c.min/195:1,each=m=>Math.max(5,Math.round(m*scale/top.length/5)*5);
     top.forEach((x,k)=>tasks.push({...q,x,learn:1,type:'Watch the lecture',m:each(P[1])},{...q,x,ask:q.c.q&&q.c.q[k],type:'Practise questions',m:each(P[2])}));
   });
   const total=tasks.reduce((n,t)=>n+t.m,0),perStudy=S.hours*50,days=[];
@@ -114,19 +151,20 @@ function guide(ch,mins,left){
 function clock(m){const[a,b]=S.at.split(':').map(Number),t=(a*60+b+m)%1440,H=Math.floor(t/60);return(H%12||12)+':'+String(t%60).padStart(2,'0')+(H<12?' am':' pm')}
 
 let busy=false,note='';
-const missing=()=>S.subs.flatMap((s,i)=>s.ch.map((c,j)=>({id:i+'.'+j,c,s:s.name})).filter(x=>!x.c.done&&!(x.c.top&&x.c.top.length&&x.c.q)));
+const missing=()=>S.subs.flatMap((s,i)=>s.ch.map((c,j)=>({id:i+'.'+j,c,s:s.name})).filter(x=>!x.c.done&&!(x.c.top&&x.c.top.length&&x.c.q&&x.c.min)));
 async function topics(){
   const list=missing();if(busy||!list.length)return;
   busy=true;note='';draw();
   try{
     const sample=window.claude?await claude.use('sample'):null;
     if(!sample)throw 0;
-    for(let k=0;k<list.length;k+=20){
-      const part=list.slice(k,k+20);
-      const out=await sample.json('Class or course: '+(S.cls||'not given')+'. Exam: '+(S.exam||'not given')+'.\nFor each chapter below give 3 to 6 short study topics in textbook order, each with the types of questions to practise for it (under 15 words, suited to the class and exam). If a chapter already has topics, keep them in the same order. Reply with only a JSON object that maps each id to an array of [topic, question types] pairs.\n'+JSON.stringify(part.map(x=>({id:x.id,subject:x.s,chapter:x.c.t,topics:x.c.top&&x.c.top.length?x.c.top:undefined}))));
-      part.forEach(x=>{const r=out[x.id];if(!Array.isArray(r))return;
-        if(!(x.c.top&&x.c.top.length)){x.c.top=r.slice(0,6).map(p=>String(p[0]));S.tick={}}
-        x.c.q=x.c.top.map((_,n)=>String(r[n]&&r[n][1]||''))});
+    for(let k=0;k<list.length;k+=4){
+      const part=list.slice(k,k+4);
+      const out=await sample.json('Class or course: '+(S.cls||'not given')+'. Exam: '+(S.exam||'not given')+'.\nFor each chapter give "min": realistic total minutes an average student of this class needs to learn and practise it, and "t": 3 to 6 [topic, question types to practise] pairs in textbook order (question types under 12 words). Keep any topics already given, in order. Reply with only a JSON object mapping each id to {"min":number,"t":[[topic,types]]}.\n'+JSON.stringify(part.map(x=>({id:x.id,subject:x.s,chapter:x.c.t,topics:x.c.top&&x.c.top.length?x.c.top:undefined}))));
+      part.forEach(x=>{const o=out[x.id];if(!o||!Array.isArray(o.t))return;
+        if(!(x.c.top&&x.c.top.length))x.c.top=o.t.slice(0,6).map(p=>String(p[0]));
+        x.c.q=x.c.top.map((_,n)=>String(o.t[n]&&o.t[n][1]||''));
+        if(+o.min){x.c.min=Math.min(900,Math.max(60,+o.min));S.tick={}}});
     }
   }catch(e){note='Automatic topics aren’t available right now. You can type them yourself: tap Edit details, remove the chapter and add it as “Chapter: topic 1, topic 2”.'}
   busy=false;draw();
@@ -146,7 +184,7 @@ function view(){
   if(S.step===1)h='<h2>How many days?</h2><p class="soft">Days left, or the number of days you want to finish in.</p><div class="row pick">'+[15,30,45,60,90].map(n=>'<button data-a="days" data-v="'+n+'" aria-pressed="'+(S.days===n)+'">'+n+' days</button>').join('')+'</div><label for="d">Or type your own</label><input id="d" type="number" min="1" max="365" value="'+S.days+'">';
   if(S.step===2)h='<h2>How do you learn?</h2><p class="soft">Be honest. This decides how much time each chapter gets.</p><div class="row pick">'+Object.entries(PACE).map(([k,p])=>'<button data-a="pace" data-v="'+k+'" aria-pressed="'+(S.pace===k)+'">'+p[0]+'</button>').join('')+'</div><label for="h">Study time per day: <output id="ho">'+S.hours+' h</output></label><input id="h" type="range" min="0.5" max="12" step="0.5" value="'+S.hours+'"><label for="at">When do you start studying?</label><input id="at" type="time" value="'+S.at+'"><p class="soft">Each hour is 50 minutes of study and a 10-minute break.</p>';
   if(S.step===3)h='<h2>What’s it for?</h2><label for="c">Your class</label><select id="c"><option value="">Choose your class</option>'+[...Array.from({length:12},(_,n)=>'Class '+(n+1)),'College','Other'].map(o=>'<option'+(S.cls===o?' selected':'')+'>'+o+'</option>').join('')+'</select><label for="e">Exam you’re preparing for (optional)</label><input id="e" type="text" placeholder="e.g. Finals, JEE, NEET" value="'+esc(S.exam)+'"><label for="tc">Favourite teacher or channel (optional)</label><input id="tc" type="text" value="'+esc(S.teacher)+'"><p class="note">This website is for clearing your backlog, but it only works if you stay consistent with the plan.</p>';
-  return(S.step===0?'<h1>Clear your backlog, one block at a time</h1><p class="note">Thinking about not having studied in the past won’t change anything. Start from now.</p>':'')+bar+h+
+  return(S.step===0?'<h2>Backlog planner</h2><p class="note">Thinking about not having studied in the past won’t change anything. Start from now.</p>':'')+bar+h+
     '<p class="err" role="alert">'+err+'</p><div class="row">'+(S.step?'<button data-a="back">Back</button>':'')+'<button class="go" data-a="next">'+(S.step===3?'Make my plan':'Next')+'</button></div>';
 }
 
@@ -161,10 +199,11 @@ function plan(){
     B.queue.map(q=>'<b class="'+(full(q.id)?'clear':'')+'" style="background:'+COL[q.i%6]+'" title="'+esc(q.s+': '+q.c.t)+'"></b>').join('')+'</div><small>Each block is a pending chapter. It turns green when you finish it.</small></div>';
   const ch=B.queue.filter(q=>!full(q.id)).length,left=Math.max(0,S.days-Math.max(1,today)+1),G=guide(ch,B.total-got,left);
   h+='<div class="card"><h2>'+G.title+'</h2><p><b>'+ch+' chapter(s) pending, '+left+' day(s) left.</b></p><p>'+(left?'Watch lectures at '+G.speed+'. '+G.learn+' '+G.ask+G.tip:'Your planned days are over. Tap Edit details and set new days.')+'</p></div>';
-  if(busy)h+='<p class="note" role="status">Finding the topics in your chapters…</p>';
+  if(busy)h+='<p class="note" role="status">AI is checking your chapters, topics and time needed…</p>';
   else if(window.claude&&missing().length)h+=(note?'<p class="err">'+note+'</p>':'')+'<p><button class="go" data-a="topics">Get topic-wise plan</button></p>';
   else h+='';
   if(B.left.size)h+='<p class="note">This doesn’t fit yet: '+B.left.size+' chapter(s) would be left over. You need about '+B.need+' days at '+S.hours+' h a day'+(B.perDay<=12?', or '+B.perDay+' h a day for '+S.days+' days':'')+'.</p>';
+  h+='<p class="soft">Total study time needed: about '+Math.round(B.total/60)+' h. This is an estimate.</p>';
   h+='<p class="note">Consistency beats long, rare study sessions. Tick each task only when you’ve really done it.</p>';
   h+=B.days.map(day=>{
     const date=new Date(S.start);date.setDate(date.getDate()+day.d-1);
@@ -220,12 +259,15 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
   scrollTo(0,top?0:y);
   if(a==='topics'||(a==='next'&&S.step===4))topics()});
 draw();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;
+  ['home','app','aibox','about'].forEach(id=>document.getElementById(id).hidden=id!==b.dataset.go);
+  document.querySelectorAll('nav button').forEach(n=>n.setAttribute('aria-current',n.dataset.go===b.dataset.go?'page':'false'));scrollTo(0,0)});
 document.getElementById('send').onclick=async e=>{
   const q=document.getElementById('ask').value.trim(),m=document.getElementById('mode'),out=document.getElementById('ans');
   if(!q&&m.selectedIndex!==3){out.textContent='Type your question first.';return}
   const info={class:S.cls,exam:S.exam,days:S.days,hoursPerDay:S.hours,pace:S.pace,pending:S.subs.flatMap(s=>s.ch.filter(c=>!c.done).map(c=>s.name+': '+c.t))};
   e.target.disabled=true;out.textContent='Thinking…';
-  try{out.textContent=await ai(m.value+'\nStudent details: '+JSON.stringify(info).slice(0,3000)+'\nRequest: '+q)}
+  try{out.textContent=await ai(m.value+' Use very simple words and short steps.\nStudent details: '+JSON.stringify(info).slice(0,3000)+'\nRequest: '+q)}
   catch(x){out.textContent=x.message||'AI is not available right now.'}
   e.target.disabled=false;
 };
