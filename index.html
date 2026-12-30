@@ -98,20 +98,30 @@ main#app{padding:0;margin:0;max-width:720px}
 const AI_URL='https://backlog-ai.ansh105922.workers.dev';
 async function ai(prompt){
   if(!AI_URL)throw new Error('AI is not connected yet.');
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
-  try{
-    const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:String(prompt).slice(0,6000)}),signal:controller.signal});
-    const raw=await r.text();
-    let d;
-    try{d=JSON.parse(raw)}catch(e){throw new Error(r.ok?'The AI service returned an unreadable response. Please try again.':'The AI server returned an error. Please try again later.')}
-    if(!r.ok)throw new Error(typeof d.error==='string'&&d.error.trim()?d.error:'The AI server is temporarily unavailable. Please try again.');
-    if(typeof d.text!=='string'||!d.text.trim())throw new Error('The AI service returned an empty answer. Please try again.');
-    return d.text.trim();
-  }catch(e){
-    if(e.name==='AbortError')throw new Error('The AI request took too long (25 seconds). Please try again.');
-    if(e instanceof TypeError)throw new Error('Could not connect to the AI service. Check your internet connection.');
-    throw e;
-  }finally{clearTimeout(timeout)}
+  let lastError;
+  for(let attempt=0;attempt<2;attempt++){
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
+    try{
+      const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:String(prompt).slice(0,6000)}),signal:controller.signal});
+      const raw=await r.text();
+      let d;
+      try{d=JSON.parse(raw)}catch(e){throw new Error(r.ok?'The AI service returned an unreadable response. Please try again.':'The AI server returned an error. Please try again later.')}
+      if(!r.ok){
+        if(attempt===0&&[502,503,504].includes(r.status)){lastError=new Error('The AI server is temporarily unavailable.');continue}
+        throw new Error(typeof d.error==='string'&&d.error.trim()?d.error:'The AI server is temporarily unavailable. Please try again.');
+      }
+      if(typeof d.text!=='string'||!d.text.trim())throw new Error('The AI service returned an empty answer. Please try again.');
+      return d.text.trim();
+    }catch(e){
+      if(e.name==='AbortError')throw new Error('The AI request took too long (25 seconds). Please try again.');
+      if(e instanceof TypeError){
+        if(attempt===0){lastError=e;continue}
+        throw new Error('Could not connect to the AI service after retrying. Check your internet connection.');
+      }
+      throw e;
+    }finally{clearTimeout(timeout)}
+  }
+  throw lastError||new Error('The AI service is temporarily unavailable. Please try again.');
 }
 function extractJSON(text,kind){
   const s=String(text||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
@@ -328,7 +338,7 @@ function dash(){
   const I=info(),today=Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-S.start)/864e5+.5));
   const next=S.step===4?I.B.days.slice(today,today+7).map(d=>{const s=[...new Set(d.items.filter(t=>t.s).map(t=>t.s))],date=new Date(S.start);date.setDate(date.getDate()+d.d-1);return'<div class="line"><b>'+date.toLocaleDateString('en-GB',{weekday:'short'})+'</b><span style="flex:1">'+esc(s.join(', ')||'Revision')+'</span><span>'+S.hours+' h</span></div>'}).join(''):'';
   const stat=(c,l,v,s)=>'<div style="--c:'+c+'">'+l+'<b>'+v+'</b><small>'+s+'</small></div>';
-  $('home').innerHTML='<div class="hero"><div><h1>Welcome back! 👋</h1><p>Past months are gone. Win today.</p><button class="go" data-go="plan">Start today’s plan</button></div><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="60" r="56" fill="#24195a"/><rect x="38" y="88" width="90" height="14" rx="3" fill="#4d9fff"/><rect x="46" y="73" width="80" height="14" rx="3" fill="#ffb020"/><rect x="42" y="58" width="86" height="14" rx="3" fill="#35d49a"/><path d="M150 14c20 14 22 40 10 62h-20c-12-22-10-48 10-62z" fill="#eef0ff"/><circle cx="150" cy="40" r="8" fill="#8b6dff"/><path d="M140 62l-12 20 16-6M160 62l12 20-16-6" fill="#ff6b6b"/><path d="M143 78l7 24 7-24z" fill="#ffd84d"/></svg><div class="ring" style="--p:'+I.pct+'"><b>'+I.pct+'%</b></div></div><div class="stats">'+stat('#221a45','Pending chapters',I.n-I.d,'Across '+I.rows.length+' subjects')+stat('#10244a','Study hours',I.hours,'Last 7 days')+stat('#0c2e2e','Completed',I.d,'Chapters')+stat('#33270f','Progress',I.pct+'%','Overall')+'</div><div class="grid">'+
+  $('home').innerHTML='<div class="hero"><div><h1>Welcome back! 👋</h1><p>Past months are gone. Win today.</p><button class="go" data-go="plan">Start today’s plan</button></div><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="60" r="56" fill="#24195a"/><rect x="38" y="88" width="90" height="14" rx="3" fill="#4d9fff"/><rect x="46" y="73" width="80" height="14" rx="3" fill="#ffb020"/><rect x="42" y="58" width="86" height="14" rx="3" fill="#35d49a"/><path d="M150 14c20 14 22 40 10 62h-20c-12-22-10-48 10-62z" fill="#eef0ff"/><circle cx="150" cy="40" r="8" fill="#8b6dff"/><path d="M140 62l-12 20 16-6M160 62l12 20-16-6" fill="#ff6b6b"/><path d="M143 78l7 24 7-24z" fill="#ffd84d"/></svg><div class="ring" style="--p:'+I.pct+'"><b>'+I.pct+'%</b></div></div><div class="stats">'+stat('#221a45','Pending chapters',I.n-I.d,'Across '+I.rows.length+' subjects')+stat('#10244a','Estimated hours',I.hours,'Completed plan-task time · last 7 days')+stat('#0c2e2e','Completed',I.d,'Chapters')+stat('#33270f','Progress',I.pct+'%','Overall')+'</div><div class="grid">'+
   card('#181236','💬 AI Study Assistant','<p>Ask any doubt and get simple explanations.</p>','tutor','Ask a doubt')+
   card('#0b2224','📅 Smart Backlog Planner',next||'<p>Get an hour-by-hour, topic-wise schedule.</p>','plan',next?'View full plan':'Make my plan')+
   card('#0d1b3b','📝 Question Generator','<p>Practice questions for any chapter.</p>','quiz','Generate')+
@@ -344,10 +354,15 @@ function go(id){
   document.querySelectorAll('#side button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===id?'page':'false'));
   if(id==='home')dash();
   if(id==='quiz')$('subs').innerHTML=S.subs.map(s=>'<option value="'+esc(s.name)+'">').join('');
-  if(id==='stats'){const I=info(),weak=[...I.rows].sort((a,b)=>a.d/a.n-b.d/b.n)[0];$('stats').innerHTML='<div class="card"><h2>Backlog Analysis</h2>'+meters(I.rows)+(weak?'<p>Focus next on <b>'+esc(weak.name)+'</b>.</p><button class="go" id="deep">Get AI insights</button><p id="deepo" class="msg" hidden></p>':'')+'</div>'}
+  if(id==='stats'){const I=info(),weak=[...I.rows].sort((a,b)=>a.d/a.n-b.d/b.n)[0];$('stats').innerHTML='<div class="card"><h2>Backlog Analysis</h2><div class="stats">'+
+    '<div><small>Completed chapters</small><b>'+I.d+' / '+I.n+'</b></div>'+
+    '<div><small>Overall progress</small><b>'+I.pct+'%</b></div>'+
+    '<div><small>Estimated hours · 7 days</small><b>'+I.hours+'</b></div>'+
+    '<div><small>Study streak</small><b>'+I.streak+' days</b></div>'+
+    '</div><p class="soft">Study time is estimated from the planned minutes of tasks you mark complete. It is not a stopwatch or a record of actual time spent.</p>'+meters(I.rows)+(weak?'<p>Focus next on <b>'+esc(weak.name)+'</b>.</p><button class="go" id="deep">Get AI insights</button><p id="deepo" class="msg" hidden></p>':'')+'</div>'}
   scrollTo(0,0);
 }
-const who=()=>'Class: '+(S.cls||'not given')+'. Exam: '+(S.exam||'none')+'. Use clear, simple words. Be accurate, show the reasoning in a logical order for study questions, define symbols, and say when something is uncertain instead of guessing. ';
+const who=()=>'Student context: class '+(S.cls||'not specified')+'; exam '+(S.exam||'not specified')+'. Teach at the appropriate level. Use clear, simple language and correct subject notation. For calculations, state the relevant formula, define symbols, substitute values with units, and show the key steps before the final answer. For conceptual questions, explain the core idea and why it applies. Do not invent facts, formulas, chapter content, or missing question data; state what is missing or uncertain. Keep the response focused on the question and avoid unnecessary introductions. ';
 async function run(btn,out,prompt){
   btn.disabled=true;out.hidden=false;out.textContent='Thinking…';
   try{out.textContent=await ai(who()+prompt);return true}catch(e){out.textContent=e.message||'AI is not available right now.';return false}finally{btn.disabled=false}
@@ -373,7 +388,7 @@ function party(){for(let k=0;k<18;k++){const s=document.createElement('span');s.
 showClock();
 async function quiz(btn,s,c){
   btn.disabled=true;$('mcq').textContent='Making your quiz…';$('qo').hidden=true;
-  try{const t=await ai(who()+'Write '+$('qn').value+' multiple choice questions on '+s+', chapter '+c+'. Reply with only a JSON array of {"q":question,"o":[4 options],"a":index of correct option from 0,"why":one short line}.');
+  try{const t=await ai(who()+'Create exactly '+$('qn').value+' original '+(S.exam?'exam-relevant ':'')+'multiple-choice practice questions for subject '+(s||'not specified')+', chapter '+c+'. Use a balanced mix of conceptual and application questions at the student\'s stated level. Ensure every question has exactly four distinct options and exactly one unambiguously correct answer. Check all calculations and the answer index carefully. Do not include questions outside the named chapter. Return ONLY a valid JSON array; each item must have keys q (question string), o (array of exactly four option strings), a (zero-based integer index of the correct option), and why (brief explanation of the correct answer). No markdown fences or extra text.');
     const list=extractJSON(t,'array');if(!validQuiz(list))throw new Error('The quiz response was incomplete or incorrectly formatted. Please generate it again.');let score=0,done=0;
     $('mcq').innerHTML='<h3 id="score">Tap an answer</h3>'+list.map((x,i)=>'<div class="msg"><b>'+(i+1)+'. '+esc(x.q)+'</b>'+x.o.map((o,j)=>'<button class="opt" data-j="'+j+'">'+esc(o)+'</button>').join('')+'<small hidden>'+esc(x.why||'')+'</small></div>').join('');
     [...$('mcq').querySelectorAll('.msg')].forEach((box,i)=>box.onclick=e=>{const b=e.target.closest('.opt');if(!b||box.dataset.done)return;box.dataset.done=1;done++;
@@ -405,7 +420,7 @@ document.addEventListener('click',async e=>{
     if(!c){$('qo').hidden=false;$('qo').textContent='Type a chapter name first.';return}
     $('mcq').textContent='';
     if($('qt').value==='MCQ')return quiz(b,s,c);
-    if(await run(b,$('qo'),'Write '+$('qn').value+' '+$('qt').value+' practice questions on '+s+', chapter '+c+'. Put all answers at the end. Plain text.'))act('📝 Questions: '+c)}
+    if(await run(b,$('qo'),'Create exactly '+$('qn').value+' original '+$('qt').value+' practice questions for subject '+(s||'not specified')+', chapter '+c+'. Match the student\'s class and exam level where supplied. Keep every question within the named chapter, vary the difficulty sensibly, and check correctness. For numerical questions, include sufficient data and units. Put a clearly numbered answer key with concise explanations after all questions. Use readable plain text; do not invent syllabus-specific facts.'))act('📝 Questions: '+c)}
   if(b.id==='deep')run(b,$('deepo'),'Analyse this backlog progress and give 3 short actions for today: '+JSON.stringify(info().rows).slice(0,3000));
 });
 document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;
