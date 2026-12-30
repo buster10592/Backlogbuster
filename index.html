@@ -85,14 +85,14 @@ main#app{padding:0;margin:0;max-width:720px}
 .pop{position:fixed;top:-30px;font-size:1.5rem;pointer-events:none;z-index:9;animation:fall 1.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(100vh) rotate(300deg)}}
 @media(prefers-reduced-motion:reduce){.pop{display:none}.grid .card{transition:none}}
-</style></head><body><div id="side"><button data-go="home"><span>🏠</span>Home</button><button data-go="tutor"><span>💬</span>AI Tutor</button><button data-go="plan"><span>📅</span>Planner</button><button data-go="quiz"><span>📝</span>Questions</button><button data-go="stats"><span>📊</span>Analysis</button><button data-go="about"><span>⚙️</span>About</button></div>
+</style></head><body><div id="side"><button data-go="home"><span>🏠</span>Home</button><button data-go="tutor"><span>💬</span>AI Tutor</button><button data-go="plan"><span>📅</span>Planner</button><button data-go="quiz"><span>📝</span>Questions</button><button data-go="stats"><span>📊</span>Analysis</button><button data-go="about"><span>💡</span>Help</button></div>
 <div class="wrap"><div class="brand">📖 Backlog+ <em>AI</em><small class="soft">Study Smarter, Not Harder</small></div>
 <div id="home" class="page"></div>
 <div id="plan" class="page" hidden><div class="card" style="max-width:620px;margin:0 auto 14px;text-align:center"><h2>Focus timer</h2><b id="clockv" style="font-size:2.6rem">25:00</b><div class="meter"><i id="clockbar" style="width:0"></i></div><button class="go" id="focus">Start</button> <button id="stop">Reset</button></div><main id="app"></main></div>
 <div id="tutor" class="page" hidden><div class="card"><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><rect x="55" y="35" width="70" height="60" rx="18" fill="#8b6dff"/><circle cx="76" cy="62" r="8" fill="#fff"/><circle cx="104" cy="62" r="8" fill="#fff"/><path d="M76 79q14 10 28 0" stroke="#fff" stroke-width="4" fill="none"/><path d="M90 35V18" stroke="#8b6dff" stroke-width="5"/><circle cx="90" cy="16" r="7" fill="#ffd84d"/><path d="M135 20h50v34h-30l-12 11v-11h-8z" fill="#4d9fff"/><text x="160" y="46" font-size="26" fill="#fff" text-anchor="middle">?</text></svg><h2>AI Study Assistant</h2><p class="soft">Ask any doubt. Don’t type personal details; check answers with your book.</p><div id="chat" aria-live="polite"></div><textarea id="ask" rows="3" maxlength="2000" placeholder="Ask anything…"></textarea><button class="go" id="send">Send</button></div></div>
 <div id="quiz" class="page" hidden><div class="card"><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><rect x="55" y="12" width="90" height="100" rx="10" fill="#eef0ff"/><circle cx="74" cy="36" r="8" fill="#35d49a"/><path d="M70 36l3 3 6-7" stroke="#fff" stroke-width="2" fill="none"/><rect x="90" y="32" width="42" height="7" rx="3" fill="#8b6dff"/><circle cx="74" cy="62" r="8" fill="#35d49a"/><path d="M70 62l3 3 6-7" stroke="#fff" stroke-width="2" fill="none"/><rect x="90" y="58" width="42" height="7" rx="3" fill="#8b6dff"/><circle cx="74" cy="88" r="8" fill="#35d49a"/><path d="M70 88l3 3 6-7" stroke="#fff" stroke-width="2" fill="none"/><rect x="90" y="84" width="42" height="7" rx="3" fill="#8b6dff"/></svg><h2>Question Generator</h2><label for="qs">Subject</label><input id="qs" list="subs"><datalist id="subs"></datalist><label for="qc">Chapter</label><input id="qc"><label for="qt">Question type</label><select id="qt"><option>MCQ</option><option>Short answer</option><option>Long answer</option><option>Numerical</option></select><label for="qn">Number</label><select id="qn"><option>5</option><option>10</option></select><button class="go" id="gen">Generate questions</button><p id="qo" class="msg" hidden></p><div id="mcq" aria-live="polite"></div></div></div>
 <div id="stats" class="page" hidden></div>
-<div id="about" class="page" hidden><div class="card"><h2>About this website</h2><p>Backlog+ AI helps students with backlogs, huge or small. It doesn’t matter if you wasted the past months. Start working from now.</p><p>AI can be wrong, its study times are estimates and it has a free daily limit.</p><p>Your plan is saved on this device. AI requests send your class, chapters and question to the AI service.</p></div></div>
+<div id="about" class="page" hidden><div class="card"><h2>Suggestion box</h2><p class="soft">What should we improve? Don’t write your name, phone number or other personal details.</p><textarea id="fb" rows="4" maxlength="1000"></textarea><button class="go" id="fbsend">Send suggestion</button><p id="fbmsg" role="status"></p><p>Need help? Email <a href="mailto:anshpratapsingh944@gmail.com">anshpratapsingh944@gmail.com</a></p></div><div class="card"><h2>About this website</h2><p>Backlog+ AI helps students with backlogs, huge or small. It doesn’t matter if you wasted the past months. Start working from now.</p><p>AI can be wrong, its study times are estimates and it has a free daily limit.</p><p>Your plan is saved on this device. AI requests send your class, chapters and question to the AI service. A random ID counts visits, and suggestions are saved for the site owner to read.</p></div></div>
 </div>
 <script>
 const AI_URL='https://backlog-ai.ansh105922.workers.dev';
@@ -125,6 +125,9 @@ function build(){
     const top=q.c.top&&q.c.top.length?q.c.top:['Full chapter'],scale=q.c.min?q.c.min/195:1,each=m=>Math.max(5,Math.round(m*scale/top.length/5)*5);
     top.forEach((x,k)=>tasks.push({...q,x,learn:1,type:'Watch the lecture',m:each(P[1])},{...q,x,ask:q.c.q&&q.c.q[k],type:'Practise questions',m:each(P[2])}));
   });
+  const used={...(S.done||{})};let banked=0;
+  tasks.forEach(t=>{t.key=t.s+'¦'+t.c.t+'¦'+(t.learn?1:0);const u=Math.min(used[t.key]||0,t.m);used[t.key]-=u;t.m-=u;banked+=u});
+  for(let k=tasks.length;k--;)if(!tasks[k].m)tasks.splice(k,1);
   const total=tasks.reduce((n,t)=>n+t.m,0),perStudy=S.hours*50,days=[];
   for(let d=1;d<=S.days;d++){
     const rev=rest(d,S.days)||!tasks.length,items=[];
@@ -135,7 +138,7 @@ function build(){
         items.push({hr,at,m:study,rev:['Re-read your notes and formulas from this week','Redo the questions you got wrong',S.exam?'Take a timed mock test and check it':'Test yourself without notes, then check'][hr%3]});
       }else while(cap>0&&tasks.length){
         const t=tasks[0],take=Math.min(t.m,cap);
-        items.push({hr,at,id:t.id,i:t.i,s:t.s,name:t.c.t,x:t.x,type:t.type,learn:t.learn,ask:t.ask,m:take});
+        items.push({hr,at,key:t.key,id:t.id,i:t.i,s:t.s,name:t.c.t,x:t.x,type:t.type,learn:t.learn,ask:t.ask,m:take});
         at+=take;t.m-=take;cap-=take;if(!t.m)tasks.shift();
       }
       if((rev||cap<study)&&len>study)items.push({hr,at:hr*60+study,m:len-study,brk:1});
@@ -144,7 +147,7 @@ function build(){
     if(rev&&!rest(d,S.days))break;
   }
   let need=1;while(studyDays(need)*perStudy<total)need++;
-  return{queue,days,total,need,left:new Set(tasks.map(t=>t.id)),
+  return{queue,days,banked,total:total+banked,need,left:new Set(tasks.map(t=>t.id)),
     perDay:Math.ceil(total/studyDays(S.days)/50*2)/2};
 }
 function guide(ch,mins,left){
@@ -169,10 +172,11 @@ async function topics(){
     for(let k=0;k<list.length;k+=4){
       const part=list.slice(k,k+4);
       const out=await sample.json('Class or course: '+(S.cls||'not given')+'. Exam: '+(S.exam||'not given')+'.\nFor each chapter give "min": realistic total minutes an average student of this class needs to learn and practise it, and "t": 3 to 6 [topic, question types to practise] pairs in textbook order (question types under 12 words). Keep any topics already given, in order. Reply with only a JSON object mapping each id to {"min":number,"t":[[topic,types]]}.\n'+JSON.stringify(part.map(x=>({id:x.id,subject:x.s,chapter:x.c.t,topics:x.c.top&&x.c.top.length?x.c.top:undefined}))));
+      bank();
       part.forEach(x=>{const o=out[x.id];if(!o||!Array.isArray(o.t))return;
         if(!(x.c.top&&x.c.top.length))x.c.top=o.t.slice(0,6).map(p=>String(p[0]));
         x.c.q=x.c.top.map((_,n)=>String(o.t[n]&&o.t[n][1]||''));
-        if(+o.min){x.c.min=Math.min(900,Math.max(60,+o.min));S.tick={}}});
+        if(+o.min){x.c.min=Math.min(900,Math.max(60,+o.min));}});
     }
   }catch(e){note='Automatic topics aren’t available right now. You can type them yourself: tap Edit details, remove the chapter and add it as “Chapter: topic 1, topic 2”.'}
   busy=false;draw();
@@ -183,10 +187,10 @@ function view(){
   const bar='<div class="bar" aria-label="Step '+(S.step+1)+' of 4">'+[0,1,2,3].map(i=>'<i class="'+(i<=S.step?'on':'')+'"></i>').join('')+'</div>';
   let h='';
   if(S.step===0){
-    h='<h2>What’s pending?</h2><p class="soft">Add chapters in book order, one per line. Type topics after a colon, or let AI find them after you make the plan. Then mark the ones you’ve already finished.</p>'+
+    h='<h2>What’s pending?</h2><label for="c">Your class</label><select id="c"><option value="">Choose your class</option>'+[...Array.from({length:12},(_,n)=>'Class '+(n+1)),'College','Other'].map(o=>'<option'+(S.cls===o?' selected':'')+'>'+o+'</option>').join('')+'</select><p class="soft">Add chapters in book order, one per line. Type topics after a colon, or let AI find them after you make the plan. Then mark the ones you’ve already finished.</p>'+
     S.subs.map((s,i)=>'<div class="card" style="border-top:8px solid '+COL[i%6]+'"><input type="text" aria-label="Subject name" placeholder="Subject, e.g. Physics" data-name="'+i+'" value="'+esc(s.name)+'">'+
       s.ch.map((c,j)=>'<div class="ch"><span>'+(j+1)+'. '+esc(c.t)+'</span><button class="'+(c.done?'done':'')+'" data-a="flip" data-i="'+i+'" data-j="'+j+'">'+(c.done?'✓ Complete':'Pending')+'</button><button data-a="del" data-i="'+i+'" data-j="'+j+'" aria-label="Remove chapter">×</button></div>').join('')+
-      '<label for="t'+i+'">Add chapters</label><textarea id="t'+i+'" rows="3" placeholder="Motion&#10;Gravitation: free fall, mass and weight"></textarea><button data-a="add" data-i="'+i+'">Add chapters</button></div>').join('')+
+      '<label for="t'+i+'">Add chapters</label><textarea id="t'+i+'" rows="3" placeholder="Motion&#10;Gravitation: free fall, mass and weight"></textarea><button data-a="add" data-i="'+i+'">Add chapters</button> <button data-a="suggest" data-i="'+i+'">✨ Suggest chapters</button></div>').join('')+
     '<button data-a="sub">+ Add another subject</button>';
   }
   if(S.step===1)h='<h2>How many days?</h2><p class="soft">Days left, or the number of days you want to finish in.</p><div class="row pick">'+[15,30,45,60,90].map(n=>'<button data-a="days" data-v="'+n+'" aria-pressed="'+(S.days===n)+'">'+n+' days</button>').join('')+'</div><label for="d">Or type your own</label><input id="d" type="number" min="1" max="365" value="'+S.days+'">';
@@ -200,6 +204,7 @@ function plan(){
   const B=build(),done={},all={};let got=0;
   B.days.forEach(day=>day.items.forEach((t,n)=>{if(!t.id)return;all[t.id]=(all[t.id]||0)+1;if(S.tick[day.d+'-'+n]){done[t.id]=(done[t.id]||0)+1;got+=t.m}}));
   const full=id=>!B.left.has(id)&&done[id]===all[id];
+  got+=B.banked;
   const pct=Math.round(got/B.total*100)||0;
   const msg=pct===100?'Backlog cleared. You did it! 🎉':pct>=60?'The finish line is close. 🚀':pct>=25?'Your pile is shrinking. Keep going! 💪':'Start with today’s first task. 🌱';
   const today=Math.floor((new Date().setHours(0,0,0,0)-S.start)/864e5+.5)+1;
@@ -223,9 +228,25 @@ function plan(){
       if(t.brk)return head+'<p class="soft" style="margin:8px 0 0">'+time+'Break: water and a stretch</p>';
       const k=day.d+'-'+n;
       return head+'<label class="task"><input type="checkbox" data-k="'+k+'"'+(S.tick[k]?' checked':'')+'><span>'+time+(t.rev?t.rev:'<b style="color:var(--brand)">'+t.type+(t.learn?' at '+G.speed:'')+'</b>: '+esc(t.x)+'<br><small>'+esc(t.s+', '+t.name)+'</small><br><small>'+(t.learn?G.learn+' <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent([S.teacher,S.cls,t.s,t.name,t.x,'lecture'].filter(Boolean).join(' '))+'">Find the lecture</a>':'Question types: '+esc(t.ask||'solved examples, then textbook exercises'+(S.exam?', then previous year '+S.exam+' questions':''))+'<br>'+G.ask)+'</small>')+'</span></label>'}).join('')+'</details>'}).join('');
-  return h+'<div class="row"><button data-a="edit">Edit details (resets ticks)</button><button data-a="reset">'+(sure?'Tap again to erase everything':'Start over')+'</button></div>';
+  return h+'<div class="row"><button class="go" data-a="replan">I missed a day: replan from today</button><button data-a="edit">Edit details (progress is kept)</button><button data-a="reset">'+(sure?'Tap again to erase everything':'Start over')+'</button></div>';
 }
 
+function bank(){
+  if(!Object.values(S.tick).some(Boolean))return;
+  S.done=S.done||{};
+  build().days.forEach(d=>d.items.forEach((t,n)=>{if(t.key&&S.tick[d.d+'-'+n])S.done[t.key]=(S.done[t.key]||0)+t.m}));
+  S.tick={};
+}
+async function suggest(i){
+  const s=S.subs[i];
+  if(!S.cls||!s.name.trim()){err='Choose your class and type the subject name first.';return draw()}
+  err='Finding chapters…';draw();
+  try{const t=await ai('List the chapters of '+s.name+' for '+S.cls+(S.exam?', exam '+S.exam:'')+' in textbook order. Reply with only a JSON array of chapter names.');
+    JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1)).slice(0,30).forEach(n=>{n=String(n);if(!s.ch.some(c=>c.t===n))s.ch.push({t:n,top:[],done:false})});
+    err='Check these with your textbook. Remove wrong ones with ×.'}
+  catch(e){err='Couldn’t get chapters. Please type them.'}
+  draw();
+}
 function draw(){app.innerHTML=view();save()}
 app.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.name!==undefined)S.subs[t.dataset.name].name=t.value;
@@ -245,6 +266,7 @@ app.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;
 function addFrom(i){const box=document.getElementById('t'+i);box.value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(line=>{const n=line.indexOf(':'),t=(n<0?line:line.slice(0,n)).trim(),top=n<0?[]:line.slice(n+1).split(',').map(x=>x.trim()).filter(Boolean);S.subs[i].ch.push({t,top,done:false})});box.value=''}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
   const{a,i,j,v}=b.dataset,y=scrollY;err='';let top=false;
+  if(a==='suggest'){suggest(+i);return}
   if(a!=='reset')sure=false;
   const typed=S.step===0?S.subs.map((_,n)=>document.getElementById('t'+n).value):[];
   if(a==='add'){addFrom(i);typed[i]=''}
@@ -260,7 +282,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
     if(S.step===3&&!S.cls)err='Choose your class to continue.';
     if(!err){S.step++;top=true;if(S.step===4){S.start=new Date().setHours(0,0,0,0);S.tick={}}}
   }
-  if(a==='edit'){S.step=0;top=true}
+  if(a==='edit'){bank();S.step=0;top=true}
+  if(a==='replan'){bank();const now=new Date().setHours(0,0,0,0);S.days=Math.max(1,S.days-Math.max(0,Math.round((now-S.start)/864e5)));S.start=now;top=true}
   if(a==='reset'){if(sure){S=fresh();sure=false;top=true}else sure=true}
   draw();
   if(S.step===0)typed.forEach((x,n)=>{const box=document.getElementById('t'+n);if(box&&x)box.value=x});
@@ -271,7 +294,7 @@ draw();
 const $=id=>document.getElementById(id),dk=d=>d.toDateString();
 function info(){
   const subs=S.subs.filter(s=>s.ch.length),B=build(),full={};
-  if(S.step===4){const all={},done={};B.days.forEach(d=>d.items.forEach((t,n)=>{if(!t.id)return;all[t.id]=(all[t.id]||0)+1;if(S.tick[d.d+'-'+n])done[t.id]=(done[t.id]||0)+1}));Object.keys(all).forEach(id=>full[id]=!B.left.has(id)&&done[id]===all[id])}
+  {const all={},done={};B.days.forEach(d=>d.items.forEach((t,n)=>{if(!t.id)return;all[t.id]=(all[t.id]||0)+1;if(S.tick[d.d+'-'+n])done[t.id]=(done[t.id]||0)+1}));B.queue.forEach(({id})=>full[id]=!B.left.has(id)&&done[id]===all[id])}
   const rows=S.subs.map((s,i)=>({name:s.name||'Subject '+(i+1),n:s.ch.length,d:s.ch.filter((c,j)=>c.done||full[i+'.'+j]).length})).filter(r=>r.n);
   const n=rows.reduce((a,r)=>a+r.n,0),d=rows.reduce((a,r)=>a+r.d,0),log=S.log||{};
   const week=[6,5,4,3,2,1,0].map(k=>{const x=new Date();x.setDate(x.getDate()-k);return{day:'SMTWTFS'[x.getDay()],m:log[dk(x)]||0}});
@@ -291,6 +314,7 @@ function dash(){
   card('#261f10','📊 Backlog Analysis',meters(I.rows),'stats','Detailed report')+
   card('','Study streak 🔥','<p><b style="font-size:2rem">'+I.streak+'</b> days</p><div class="bars">'+I.week.map(w=>'<div><i style="height:'+Math.min(50,w.m/4)+'px"></i>'+w.day+'</div>').join('')+'</div>')+
   card('','Recent activity',(S.act||[]).map(a=>'<p>'+esc(a)+'</p>').join('')||'<p class="soft">Nothing yet. Tick your first task.</p>')+
+  card('','Help and suggestions 💡','<p>Tell us what to improve.</p>','about','Open')+
   card('#21164a','Need motivation? 💪','<p>Discipline today leads to success tomorrow. 🚀</p>')+'</div>';
 }
 function act(t){S.act=[t,...(S.act||[])].slice(0,4);save()}
@@ -345,5 +369,12 @@ document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;
   if(e.target.checked)party();
   if(e.target.checked)act('✅ Completed: '+(t.x||'Revision'));else save();
 },true);
+const post=(path,data)=>fetch(AI_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+try{let id=localStorage.getItem('bb-id');if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('bb-id',id)}
+  const day=new Date().toDateString();if(localStorage.getItem('bb-seen')!==day)post('/visit',{id}).then(r=>{if(r.ok)localStorage.setItem('bb-seen',day)}).catch(()=>{})}catch(e){}
+$('fbsend').onclick=async()=>{const text=$('fb').value.trim(),m=$('fbmsg');if(!text){m.textContent='Write your suggestion first.';return}
+  m.textContent='Sending…';
+  try{if(!(await post('/feedback',{text})).ok)throw 0;m.textContent='Thank you! Your suggestion was sent.';$('fb').value=''}
+  catch(e){m.textContent='Couldn’t send. Please email it instead.'}};
 go('home');
 </script></body></html>
