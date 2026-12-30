@@ -307,7 +307,7 @@ function plan(){
   const today=Math.floor((new Date().setHours(0,0,0,0)-S.start)/864e5+.5)+1;
   let h='<h1>Your comeback plan</h1><p class="note">Thinking about not having studied in the past won’t change anything. Start from now.</p><p class="soft">'+esc([S.cls,S.exam].filter(Boolean).join(', '))+'</p><div class="card"><b>'+pct+'% cleared. '+msg+'</b><progress max="100" value="'+pct+'"></progress><div class="tower">'+
     B.queue.map(q=>'<b class="'+(full(q.id)?'clear':'')+'" style="background:'+COL[q.i%6]+'" title="'+esc(q.s+': '+q.c.t)+'"></b>').join('')+'</div><small>Each block is a pending chapter. It turns green when you finish it.</small></div>';
-  const ch=B.queue.filter(q=>!full(q.id)).length,left=Math.max(0,S.days-Math.max(1,today)+1),G=guide(ch,B.total-got,left);
+  const ch=B.queue.filter(q=>!full(q.id)).length,left=Math.max(0,S.days-Math.max(1,today)+1),G=guide(ch,Math.max(0,B.total-B.banked),left);
   h+='<div class="card"><h2>'+G.title+'</h2><p><b>'+ch+' chapter(s) pending, '+left+' day(s) left.</b></p><p>'+(left?'Watch lectures at '+G.speed+'. '+G.learn+' '+G.ask+G.tip:'Your planned days are over. Tap Edit details and set new days.')+'</p></div>';
   if(busy)h+='<p class="note" role="status">AI is checking your chapters, topics and time needed…</p>';
   else if(window.claude&&missing().length)h+=(note?'<p class="err">'+note+'</p>':'')+'<p><button class="go" data-a="topics">Get topic-wise plan</button></p>';
