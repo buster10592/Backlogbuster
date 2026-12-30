@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Backlog Buster</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121130;--card:#1d1b45;--ink:#eeedff;--soft:#aeabd8;--line:#38356e;--brand:#9a91ff;--on:#121130;--hi:#ffd84d;--hiink:#2b2300;--ok:#4fd6a0;--bad:#ff8b92;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:var(--brand)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:20px 16px 48px}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.15;margin:0 0 10px}
+h1{font-size:2.3rem}h2{font-size:1.5rem}
+p{margin:0 0 14px}small,.soft{color:var(--soft)}
+.note{background:var(--hi);color:var(--hiink);padding:12px 14px;border-radius:4px 16px 4px 16px;font-weight:700;margin:14px 0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.bar{display:flex;gap:6px;margin:16px 0}.bar i{flex:1;height:10px;border-radius:9px;background:var(--line)}.bar i.on{background:var(--brand)}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;max-width:100%}
+input[type=text],input[type=number],textarea{width:100%}
+input[type=range]{width:100%;accent-color:var(--brand);padding:0;border:0}
+label{display:block;font-weight:700;margin:12px 0 6px}
+button{cursor:pointer;font-weight:700}
+button.go{background:var(--brand);border-color:var(--brand);color:var(--on)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pick button{flex:1;min-width:90px}.pick button[aria-pressed=true]{background:var(--hi);color:var(--hiink);border-color:var(--hi)}
+.ch{display:flex;gap:8px;align-items:center;margin-top:8px}.ch span{flex:1;overflow-wrap:anywhere}
+.ch button{padding:5px 10px;font-size:.85rem}.ch .done{color:var(--ok);border-color:var(--ok)}
+.tower{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.tower b{width:26px;height:20px;border-radius:5px}.tower b.clear{background:var(--ok)!important}
+details{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+details.today{border-color:var(--brand)}summary{cursor:pointer;font-weight:700}
+.task{display:flex;gap:10px;margin:10px 0 0;font-weight:400}.task input{width:22px;height:22px;flex:none;accent-color:var(--ok)}
+.task input:checked+span{text-decoration:line-through;color:var(--soft)}
+.err{color:var(--bad);font-weight:700}
+progress{width:100%;height:16px;accent-color:var(--ok)}
+.logo{width:96px;height:96px;margin:0 auto 12px;border-radius:50%;border:5px solid var(--hi);display:grid;place-items:center;font:800 2.2rem "Baloo 2",sans-serif;color:var(--brand)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.tiles button{padding:16px 6px;line-height:1.25}.tiles span{display:block;font-size:2rem;margin-bottom:6px}
+[hidden]{display:none!important}
+
+:root{--bg:#0d1020;--card:#161a2e;--ink:#f1f3fb;--soft:#a3a9c2;--line:#282d47;--brand:#8f9bff;--on:#0d1020}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+h1,h2{font-family:inherit;font-weight:800;letter-spacing:-.02em}h1{font-size:2rem}h2{font-size:1.35rem}
+header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;max-width:900px;margin:auto;padding:12px 16px;border-bottom:1px solid var(--line)}
+header button{background:none;border:0;padding:8px}header nav{display:flex}nav button{color:var(--soft);font-size:.9rem}nav [aria-current=page]{color:var(--brand)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800}.brand i{font-style:normal;background:var(--brand);color:var(--on);border-radius:10px;padding:2px 8px}
+#home{max-width:900px;margin:auto;padding:40px 16px}#home h1{max-width:14em}
+.eyebrow{color:var(--brand);font-weight:700;margin-bottom:10px}.lead{font-size:1.1rem}.intro{max-width:34em;margin:24px 0}
+.card,details{border-width:1px;border-radius:14px}input,select,textarea,button{border-width:1px;border-radius:10px}
+.note{background:var(--card);color:var(--ink);border-left:3px solid var(--hi);border-radius:8px}
+.tiles{grid-template-columns:1fr}.tiles button{display:flex;gap:14px;text-align:left;padding:18px;border-radius:14px}
+.tiles span{font-size:1rem;margin:0}.tiles small{display:block;font-weight:400}.tiles svg{width:28px;height:28px;flex:none;fill:none;stroke:var(--brand);stroke-width:1.8}
+.tiles button:hover{border-color:var(--brand)}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:.85rem}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(3,1fr)}.tiles button{flex-direction:column}}
+
+:root{--bg:#070a1c;--card:#11142b;--line:#262a4a;--brand:#8b6dff;--on:#fff}
+main#app{padding:0;margin:0;max-width:720px}
+#side{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0b0e22;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+#side button{flex:1;border:0;background:none;font-size:.7rem;padding:6px 0;color:var(--soft)}#side button span{display:block;font-size:1.25rem}
+#side button[aria-current=page]{background:#2b1f63;color:#fff}
+.brand{display:block;font-weight:800;font-size:1.3rem}.brand em{color:#4d9fff;font-style:normal}.brand small{display:block;font-size:.75rem;font-weight:400}
+.wrap{max-width:1200px;margin:auto;padding:16px 14px 96px}.wrap>.brand{margin-bottom:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.stats div{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--c)}.stats b{display:block;font-size:1.7rem}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.grid .card{margin:0;background:var(--c,var(--card))}
+.line{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.meter{height:8px;background:var(--line);border-radius:9px;margin:4px 0 10px}.meter i{display:block;height:100%;border-radius:9px;background:var(--brand)}
+.bars{display:flex;gap:6px;align-items:flex-end;height:70px;text-align:center;font-size:.7rem}.bars div{flex:1}.bars i{display:block;background:var(--brand);border-radius:4px;min-height:3px}
+.msg{white-space:pre-wrap;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}.msg.me{background:#3d2a99;margin-left:15%}
+.page input,.page select,.page textarea{width:100%;margin-bottom:8px}
+@media(min-width:900px){
+#side{top:0;right:auto;width:220px;flex-direction:column;gap:6px;padding:20px 12px;border:0;border-right:1px solid var(--line)}
+#side button{flex:none;text-align:left;font-size:.95rem;padding:12px;display:flex;gap:12px}#side button span{font-size:1rem}
+.wrap{margin-left:220px;padding:24px}.wrap>.brand{position:fixed;left:24px;bottom:24px;width:180px}
+.stats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.art{width:100%;max-width:200px;display:block;margin:auto}
+.hero{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-radius:20px;padding:18px;background:linear-gradient(120deg,#2a1b6b,#0f2a55)}.hero h1{margin:0}
+.ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#171447 58%,transparent 60%),conic-gradient(#35d49a calc(var(--p)*1%),var(--line) 0);margin:auto}
+.grid .card{transition:transform .2s}.grid .card:hover{transform:translateY(-4px)}
+.opt{display:block;width:100%;text-align:left;margin-top:8px}.opt.yes{background:#0f6b48}.opt.no{background:#8c2b3a}
+.pop{position:fixed;top:-30px;font-size:1.5rem;pointer-events:none;z-index:9;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(100vh) rotate(300deg)}}
+@media(prefers-reduced-motion:reduce){.pop{display:none}.grid .card{transition:none}}
+</style></head><body><div id="side"><button data-go="home"><span>🏠</span>Home</button><button data-go="tutor"><span>💬</span>AI Tutor</button><button data-go="plan"><span>📅</span>Planner</button><button data-go="quiz"><span>📝</span>Questions</button><button data-go="stats"><span>📊</span>Analysis</button><button data-go="about"><span>💡</span>Help</button></div>
+<div class="wrap"><div class="brand">📖 Backlog+ <em>AI</em><small class="soft">Study Smarter, Not Harder</small></div>
+<div id="home" class="page"></div>
+<div id="plan" class="page" hidden><div class="card" style="max-width:620px;margin:0 auto 14px;text-align:center"><h2>Focus timer</h2><p class="soft" style="margin-bottom:10px">Choose how long you want to focus.</p><div class="row pick" id="timerChoices" style="justify-content:center;margin:0 0 16px"><button type="button" class="timer-preset" data-minutes="15" aria-pressed="false">15 min</button><button type="button" class="timer-preset" data-minutes="25" aria-pressed="true">25 min</button><button type="button" class="timer-preset" data-minutes="45" aria-pressed="false">45 min</button><button type="button" class="timer-preset" data-minutes="60" aria-pressed="false">60 min</button></div><div class="row" style="justify-content:center;margin-bottom:14px"><input id="customMinutes" type="number" min="1" max="180" inputmode="numeric" placeholder="Custom minutes" aria-label="Custom timer minutes" style="width:145px;margin:0"><button type="button" id="setCustom">Set</button></div><b id="clockv" style="font-size:2.6rem">25:00</b><div class="meter"><i id="clockbar" style="width:0"></i></div><button class="go" id="focus">Start</button> <button id="stop">Reset</button></div><main id="app"></main></div>
+<div id="tutor" class="page" hidden><div class="card"><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><rect x="55" y="35" width="70" height="60" rx="18" fill="#8b6dff"/><circle cx="76" cy="62" r="8" fill="#fff"/><circle cx="104" cy="62" r="8" fill="#fff"/><path d="M76 79q14 10 28 0" stroke="#fff" stroke-width="4" fill="none"/><path d="M90 35V18" stroke="#8b6dff" stroke-width="5"/><circle cx="90" cy="16" r="7" fill="#ffd84d"/><path d="M135 20h50v34h-30l-12 11v-11h-8z" fill="#4d9fff"/><text x="160" y="46" font-size="26" fill="#fff" text-anchor="middle">?</text></svg><h2>AI Study Assistant</h2><p class="soft">Ask any doubt. Don’t type personal details; check answers with your book.</p><div id="chat" aria-live="polite"></div><textarea id="ask" rows="3" maxlength="2000" placeholder="Ask anything…"></textarea><button class="go" id="send">Send</button></div></div>
+<div id="quiz" class="page" hidden><div class="card"><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><rect x="55" y="12" width="90" height="100" rx="10" fill="#eef0ff"/><circle cx="74" cy="36" r="8" fill="#35d49a"/><path d="M70 36l3 3 6-7" stroke="#fff" stroke-width="2" fill="none"/><rect x="90" y="32" width="42" height="7" rx="3" fill="#8b6dff"/><circle cx="74" cy="62" r="8" fill="#35d49a"/><path d="M70 62l3 3 6-7" stroke="#fff" stroke-width="2" fill="none"/><rect x="90" y="58" width="42" height="7" rx="3" fill="#8b6dff"/><circle cx="74" cy="88" r="8" fill="#35d49a"/><path d="M70 88l3 3 6-7" stroke="#fff" stroke-width="2" fill="none"/><rect x="90" y="84" width="42" height="7" rx="3" fill="#8b6dff"/></svg><h2>Question Generator</h2><label for="qs">Subject</label><input id="qs" list="subs"><datalist id="subs"></datalist><label for="qc">Chapter</label><input id="qc"><label for="qt">Question type</label><select id="qt"><option>MCQ</option><option>Short answer</option><option>Long answer</option><option>Numerical</option></select><label for="qn">Number</label><select id="qn"><option>5</option><option>10</option></select><button class="go" id="gen">Generate questions</button><p id="qo" class="msg" hidden></p><div id="mcq" aria-live="polite"></div></div></div>
+<div id="stats" class="page" hidden></div>
+<div id="about" class="page" hidden><div class="card"><h2>Suggestion box</h2><p class="soft">What should we improve? Don’t write your name, phone number or other personal details.</p><textarea id="fb" rows="4" maxlength="1000"></textarea><button class="go" id="fbsend">Send suggestion</button><p id="fbmsg" role="status"></p><p>Need help? Email <a href="mailto:anshpratapsingh944@gmail.com">anshpratapsingh944@gmail.com</a></p></div><div class="card"><h2>About this website</h2><p>Backlog+ AI helps students with backlogs, huge or small. It doesn’t matter if you wasted the past months. Start working from now.</p><p>AI can be wrong, its study times are estimates and it has a free daily limit.</p><p>Your plan is saved on this device. AI requests send your class, chapters and question to the AI service. A random ID counts visits, and suggestions are saved for the site owner to read.</p></div></div>
+</div>
+<script>
+const AI_URL='https://backlog-ai.ansh105922.workers.dev';
+async function ai(prompt){
+  if(!AI_URL)throw new Error('AI is not connected yet.');
+  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt.slice(0,6000)})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error);return d.text;
+}
+window.claude={use:async()=>AI_URL?{json:async p=>{const t=await ai(p);return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}}:null};
+const KEY='backlog-buster-v1',app=document.getElementById('app');
+const PACE={easy:['I get it easily',75,45],some:['I need a little effort',135,60],hard:['I have to study very hard',195,75]};
+const COL=['#4b3fe4','#e8590c','#0c8599','#c2255c','#a66f00','#7048e8'];
+const fresh=()=>({step:0,subs:[{name:'',ch:[]}],days:30,hours:3,at:'17:00',pace:'some',cls:'',exam:'',teacher:'',start:0,tick:{}});
+let S=fresh(),err='',sure=false;
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+if(S.v!==2){S.tick={};S.v=2}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hrs=m=>+(m/60).toFixed(2)+' h';
+const pending=()=>S.subs.reduce((n,s)=>n+s.ch.filter(c=>!c.done).length,0);
+const rest=(d,n)=>n>=7&&d%7===0;
+const studyDays=n=>n-(n>=7?Math.floor(n/7):0);
+
+function build(){
+  const lists=S.subs.map((s,i)=>s.ch.map((c,j)=>({c,id:i+'.'+j,i,s:s.name||'Subject '+(i+1)})).filter(x=>!x.c.done));
+  const queue=[];
+  for(let k=0;lists.some(l=>k<l.length);k++)lists.forEach(l=>l[k]&&queue.push(l[k]));
+  const P=PACE[S.pace],tasks=[];
+  queue.forEach(q=>{
+    const top=q.c.top&&q.c.top.length?q.c.top:['Full chapter'],scale=q.c.min?q.c.min/195:1,each=m=>Math.max(5,Math.round(m*scale/top.length/5)*5);
+    top.forEach((x,k)=>tasks.push({...q,x,learn:1,type:'Watch the lecture',m:each(P[1])},{...q,x,ask:q.c.q&&q.c.q[k],type:'Practise questions',m:each(P[2])}));
+  });
+  const used={...(S.done||{})};let banked=0;
+  tasks.forEach(t=>{t.key=t.s+'¦'+t.c.t+'¦'+(t.learn?1:0);const u=Math.min(used[t.key]||0,t.m);used[t.key]-=u;t.m-=u;banked+=u});
+  for(let k=tasks.length;k--;)if(!tasks[k].m)tasks.splice(k,1);
+  const total=tasks.reduce((n,t)=>n+t.m,0),perStudy=S.hours*50,days=[];
+  for(let d=1;d<=S.days;d++){
+    const rev=rest(d,S.days)||!tasks.length,items=[];
+    for(let hr=0;hr<Math.ceil(S.hours);hr++){
+      const len=Math.min(60,(S.hours-hr)*60),study=Math.round(len*5/6);
+      let at=hr*60,cap=study;
+      if(rev){
+        items.push({hr,at,m:study,rev:['Re-read your notes and formulas from this week','Redo the questions you got wrong',S.exam?'Take a timed mock test and check it':'Test yourself without notes, then check'][hr%3]});
+      }else while(cap>0&&tasks.length){
+        const t=tasks[0],take=Math.min(t.m,cap);
+        items.push({hr,at,key:t.key,id:t.id,i:t.i,s:t.s,name:t.c.t,x:t.x,type:t.type,learn:t.learn,ask:t.ask,m:take});
+        at+=take;t.m-=take;cap-=take;if(!t.m)tasks.shift();
+      }
+      if((rev||cap<study)&&len>study)items.push({hr,at:hr*60+study,m:len-study,brk:1});
+    }
+    days.push({d,items,rev});
+    if(rev&&!rest(d,S.days))break;
+  }
+  let need=1;while(studyDays(need)*perStudy<total)need++;
+  return{queue,days,banked,total:total+banked,need,left:new Set(tasks.map(t=>t.id)),
+    perDay:Math.ceil(total/studyDays(S.days)/50*2)/2};
+}
+function guide(ch,mins,left){
+  const n=/^Class/i.test(S.cls)?parseInt(S.cls.replace(/\D/g,'')):99,lv=n<=5?0:n<=8?1:2;
+  const have=studyDays(left)*S.hours*50,m=!ch?2:left<=10||mins>have?0:mins<have/2?2:1;
+  return{speed:[['1x','1x','1x'],['1.5x','1.5x','1.25x'],['2x','2x','1.5x']][lv][m],
+    title:['Rush mode','Steady mode','Strong basics mode'][m],
+    learn:['Catch only the main idea of the important topics.','Get the main idea. Details come in question practice.','Understand it fully and write short notes.'][m],
+    ask:[lv?'Do the most asked and previous year questions first. Leave very long ones for later.':'Do the questions your teacher marked first.','Do solved examples first, then the exercises.',lv?'Try every question type, including the hard ones.':'Do all the textbook questions, then explain one to someone.'][m],
+    tip:lv?'':' Ask a parent or teacher to sit with you for difficult topics.'}
+}
+function clock(m){const[a,b]=S.at.split(':').map(Number),t=(a*60+b+m)%1440,H=Math.floor(t/60);return(H%12||12)+':'+String(t%60).padStart(2,'0')+(H<12?' am':' pm')}
+
+let busy=false,note='';
+const missing=()=>S.subs.flatMap((s,i)=>s.ch.map((c,j)=>({id:i+'.'+j,c,s:s.name})).filter(x=>!x.c.done&&!(x.c.top&&x.c.top.length&&x.c.q&&x.c.min)));
+async function topics(){
+  const list=missing();if(busy||!list.length)return;
+  busy=true;note='';draw();
+  try{
+    const sample=window.claude?await claude.use('sample'):null;
+    if(!sample)throw 0;
+    for(let k=0;k<list.length;k+=4){
+      const part=list.slice(k,k+4);
+      const out=await sample.json('Class or course: '+(S.cls||'not given')+'. Exam: '+(S.exam||'not given')+'.\nFor each chapter give "min": realistic total minutes an average student of this class needs to learn and practise it, and "t": 3 to 6 [topic, question types to practise] pairs in textbook order (question types under 12 words). Keep any topics already given, in order. Reply with only a JSON object mapping each id to {"min":number,"t":[[topic,types]]}.\n'+JSON.stringify(part.map(x=>({id:x.id,subject:x.s,chapter:x.c.t,topics:x.c.top&&x.c.top.length?x.c.top:undefined}))));
+      bank();
+      part.forEach(x=>{const o=out[x.id];if(!o||!Array.isArray(o.t))return;
+        if(!(x.c.top&&x.c.top.length))x.c.top=o.t.slice(0,6).map(p=>String(p[0]));
+        x.c.q=x.c.top.map((_,n)=>String(o.t[n]&&o.t[n][1]||''));
+        if(+o.min){x.c.min=Math.min(900,Math.max(60,+o.min));}});
+    }
+  }catch(e){note='Automatic topics aren’t available right now. You can type them yourself: tap Edit details, remove the chapter and add it as “Chapter: topic 1, topic 2”.'}
+  busy=false;draw();
+}
+
+function view(){
+  if(S.step===4)return plan();
+  const bar='<div class="bar" aria-label="Step '+(S.step+1)+' of 4">'+[0,1,2,3].map(i=>'<i class="'+(i<=S.step?'on':'')+'"></i>').join('')+'</div>';
+  let h='';
+  if(S.step===0){
+    h='<h2>What’s pending?</h2><label for="c">Your class</label><select id="c"><option value="">Choose your class</option>'+[...Array.from({length:12},(_,n)=>'Class '+(n+1)),'College','Other'].map(o=>'<option'+(S.cls===o?' selected':'')+'>'+o+'</option>').join('')+'</select><p class="soft">Add chapters in book order, one per line. Type topics after a colon, or let AI find them after you make the plan. Then mark the ones you’ve already finished.</p>'+
+    S.subs.map((s,i)=>'<div class="card" style="border-top:8px solid '+COL[i%6]+'"><input type="text" aria-label="Subject name" placeholder="Subject, e.g. Physics" data-name="'+i+'" value="'+esc(s.name)+'">'+
+      s.ch.map((c,j)=>'<div class="ch"><span>'+(j+1)+'. '+esc(c.t)+'</span><button class="'+(c.done?'done':'')+'" data-a="flip" data-i="'+i+'" data-j="'+j+'">'+(c.done?'✓ Complete':'Pending')+'</button><button data-a="del" data-i="'+i+'" data-j="'+j+'" aria-label="Remove chapter">×</button></div>').join('')+
+      '<label for="t'+i+'">Add chapters</label><textarea id="t'+i+'" rows="3" placeholder="Motion&#10;Gravitation: free fall, mass and weight"></textarea><button data-a="add" data-i="'+i+'">Add chapters</button> <button data-a="suggest" data-i="'+i+'">✨ Suggest chapters</button></div>').join('')+
+    '<button data-a="sub">+ Add another subject</button>';
+  }
+  if(S.step===1)h='<h2>How many days?</h2><p class="soft">Days left, or the number of days you want to finish in.</p><div class="row pick">'+[15,30,45,60,90].map(n=>'<button data-a="days" data-v="'+n+'" aria-pressed="'+(S.days===n)+'">'+n+' days</button>').join('')+'</div><label for="d">Or type your own</label><input id="d" type="number" min="1" max="365" value="'+S.days+'">';
+  if(S.step===2)h='<h2>How do you learn?</h2><p class="soft">Be honest. This decides how much time each chapter gets.</p><div class="row pick">'+Object.entries(PACE).map(([k,p])=>'<button data-a="pace" data-v="'+k+'" aria-pressed="'+(S.pace===k)+'">'+p[0]+'</button>').join('')+'</div><label for="h">Study time per day: <output id="ho">'+S.hours+' h</output></label><input id="h" type="range" min="0.5" max="12" step="0.5" value="'+S.hours+'"><label for="at">When do you start studying?</label><input id="at" type="time" value="'+S.at+'"><p class="soft">Each hour is 50 minutes of study and a 10-minute break.</p>';
+  if(S.step===3)h='<h2>What’s it for?</h2><label for="c">Your class</label><select id="c"><option value="">Choose your class</option>'+[...Array.from({length:12},(_,n)=>'Class '+(n+1)),'College','Other'].map(o=>'<option'+(S.cls===o?' selected':'')+'>'+o+'</option>').join('')+'</select><label for="e">Exam you’re preparing for (optional)</label><input id="e" type="text" placeholder="e.g. Finals, JEE, NEET" value="'+esc(S.exam)+'"><label for="tc">Favourite teacher or channel (optional)</label><input id="tc" type="text" value="'+esc(S.teacher)+'"><p class="note">This website is for clearing your backlog, but it only works if you stay consistent with the plan.</p>';
+  return(S.step===0?'<h2>Backlog planner</h2><p class="note">Thinking about not having studied in the past won’t change anything. Start from now.</p>':'')+bar+h+
+    '<p class="err" role="alert">'+err+'</p><div class="row">'+(S.step?'<button data-a="back">Back</button>':'')+'<button class="go" data-a="next">'+(S.step===3?'Make my plan':'Next')+'</button></div>';
+}
+
+function plan(){
+  const B=build(),done={},all={};let got=0;
+  B.days.forEach(day=>day.items.forEach((t,n)=>{if(!t.id)return;all[t.id]=(all[t.id]||0)+1;if(S.tick[day.d+'-'+n]){done[t.id]=(done[t.id]||0)+1;got+=t.m}}));
+  const full=id=>!B.left.has(id)&&done[id]===all[id];
+  got+=B.banked;
+  const pct=Math.round(got/B.total*100)||0;
+  const msg=pct===100?'Backlog cleared. You did it! 🎉':pct>=60?'The finish line is close. 🚀':pct>=25?'Your pile is shrinking. Keep going! 💪':'Start with today’s first task. 🌱';
+  const today=Math.floor((new Date().setHours(0,0,0,0)-S.start)/864e5+.5)+1;
+  let h='<h1>Your comeback plan</h1><p class="note">Thinking about not having studied in the past won’t change anything. Start from now.</p><p class="soft">'+esc([S.cls,S.exam].filter(Boolean).join(', '))+'</p><div class="card"><b>'+pct+'% cleared. '+msg+'</b><progress max="100" value="'+pct+'"></progress><div class="tower">'+
+    B.queue.map(q=>'<b class="'+(full(q.id)?'clear':'')+'" style="background:'+COL[q.i%6]+'" title="'+esc(q.s+': '+q.c.t)+'"></b>').join('')+'</div><small>Each block is a pending chapter. It turns green when you finish it.</small></div>';
+  const ch=B.queue.filter(q=>!full(q.id)).length,left=Math.max(0,S.days-Math.max(1,today)+1),G=guide(ch,B.total-got,left);
+  h+='<div class="card"><h2>'+G.title+'</h2><p><b>'+ch+' chapter(s) pending, '+left+' day(s) left.</b></p><p>'+(left?'Watch lectures at '+G.speed+'. '+G.learn+' '+G.ask+G.tip:'Your planned days are over. Tap Edit details and set new days.')+'</p></div>';
+  if(busy)h+='<p class="note" role="status">AI is checking your chapters, topics and time needed…</p>';
+  else if(window.claude&&missing().length)h+=(note?'<p class="err">'+note+'</p>':'')+'<p><button class="go" data-a="topics">Get topic-wise plan</button></p>';
+  else h+='';
+  if(B.left.size)h+='<p class="note">This doesn’t fit yet: '+B.left.size+' chapter(s) would be left over. You need about '+B.need+' days at '+S.hours+' h a day'+(B.perDay<=12?', or '+B.perDay+' h a day for '+S.days+' days':'')+'.</p>';
+  h+='<p class="soft">Total study time needed: about '+Math.round(B.total/60)+' h. This is an estimate.</p>';
+  h+='<p class="note">Consistency beats long, rare study sessions. Tick each task only when you’ve really done it.</p>';
+  h+=B.days.map(day=>{
+    const date=new Date(S.start);date.setDate(date.getDate()+day.d-1);
+    let last=-1;
+    return'<details data-d="'+day.d+'" class="'+(day.d===today?'today':'')+'"'+(day.d===Math.max(1,today)?' open':'')+'><summary>Day '+day.d+', '+date.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+(day.rev?' (revision)':'')+(day.d===today?' (today)':'')+'</summary>'+
+    day.items.map((t,n)=>{
+      let head='';if(t.hr!==last){last=t.hr;head='<h3 style="margin:14px 0 0;font-size:1rem">Hour '+(t.hr+1)+'</h3>'}
+      const time='<small>'+clock(t.at)+' to '+clock(t.at+t.m)+'</small><br>';
+      if(t.brk)return head+'<p class="soft" style="margin:8px 0 0">'+time+'Break: water and a stretch</p>';
+      const k=day.d+'-'+n;
+      return head+'<label class="task"><input type="checkbox" data-k="'+k+'"'+(S.tick[k]?' checked':'')+'><span>'+time+(t.rev?t.rev:'<b style="color:var(--brand)">'+t.type+(t.learn?' at '+G.speed:'')+'</b>: '+esc(t.x)+'<br><small>'+esc(t.s+', '+t.name)+'</small><br><small>'+(t.learn?G.learn+' <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query='+encodeURIComponent([S.teacher,S.cls,t.s,t.name,t.x,'lecture'].filter(Boolean).join(' '))+'">Find the lecture</a>':'Question types: '+esc(t.ask||'solved examples, then textbook exercises'+(S.exam?', then previous year '+S.exam+' questions':''))+'<br>'+G.ask)+'</small>')+'</span></label>'}).join('')+'</details>'}).join('');
+  return h+'<div class="row"><button class="go" data-a="replan">I missed a day: replan from today</button><button data-a="edit">Edit details (progress is kept)</button><button data-a="reset">'+(sure?'Tap again to erase everything':'Start over')+'</button></div>';
+}
+
+function bank(){
+  if(!Object.values(S.tick).some(Boolean))return;
+  S.done=S.done||{};
+  build().days.forEach(d=>d.items.forEach((t,n)=>{if(t.key&&S.tick[d.d+'-'+n])S.done[t.key]=(S.done[t.key]||0)+t.m}));
+  S.tick={};
+}
+async function suggest(i){
+  const s=S.subs[i];
+  if(!S.cls||!s.name.trim()){err='Choose your class and type the subject name first.';return draw()}
+  err='Finding chapters…';draw();
+  try{const t=await ai('List the chapters of '+s.name+' for '+S.cls+(S.exam?', exam '+S.exam:'')+' in textbook order. Reply with only a JSON array of chapter names.');
+    JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1)).slice(0,30).forEach(n=>{n=String(n);if(!s.ch.some(c=>c.t===n))s.ch.push({t:n,top:[],done:false})});
+    err='Check these with your textbook. Remove wrong ones with ×.'}
+  catch(e){err='Couldn’t get chapters. Please type them.'}
+  draw();
+}
+function draw(){app.innerHTML=view();save()}
+app.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.name!==undefined)S.subs[t.dataset.name].name=t.value;
+  if(t.id==='d')S.days=Number(t.value);
+  if(t.id==='h'){S.hours=Number(t.value);document.getElementById('ho').textContent=t.value+' h'}
+  if(t.id==='at'&&t.value)S.at=t.value;
+  if(t.id==='c')S.cls=t.value;
+  if(t.id==='e')S.exam=t.value;
+  if(t.id==='tc')S.teacher=t.value;
+  save()});
+app.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;
+  S.tick[k]=e.target.checked;
+  const open=[...app.querySelectorAll('details[open]')].map(d=>d.dataset.d),y=scrollY;
+  draw();
+  app.querySelectorAll('details').forEach(d=>d.open=open.includes(d.dataset.d));
+  scrollTo(0,y)});
+function addFrom(i){const box=document.getElementById('t'+i);box.value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(line=>{const n=line.indexOf(':'),t=(n<0?line:line.slice(0,n)).trim(),top=n<0?[]:line.slice(n+1).split(',').map(x=>x.trim()).filter(Boolean);S.subs[i].ch.push({t,top,done:false})});box.value=''}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+  const{a,i,j,v}=b.dataset,y=scrollY;err='';let top=false;
+  if(a==='suggest'){suggest(+i);return}
+  if(a!=='reset')sure=false;
+  const typed=S.step===0?S.subs.map((_,n)=>document.getElementById('t'+n).value):[];
+  if(a==='add'){addFrom(i);typed[i]=''}
+  if(a==='flip')S.subs[i].ch[j].done=!S.subs[i].ch[j].done;
+  if(a==='del')S.subs[i].ch.splice(j,1);
+  if(a==='sub')S.subs.push({name:'',ch:[]});
+  if(a==='days')S.days=+v;
+  if(a==='pace')S.pace=v;
+  if(a==='back'){S.step--;top=true}
+  if(a==='next'){
+    if(S.step===0){S.subs.forEach((_,n)=>{addFrom(n);typed[n]=''});if(!pending())err='Add at least one pending chapter to continue.'}
+    if(S.step===1&&!(Number.isInteger(S.days)&&S.days>=1&&S.days<=365))err='Enter a whole number of days from 1 to 365.';
+    if(S.step===3&&!S.cls)err='Choose your class to continue.';
+    if(!err){S.step++;top=true;if(S.step===4){S.start=new Date().setHours(0,0,0,0);S.tick={}}}
+  }
+  if(a==='edit'){bank();S.step=0;top=true}
+  if(a==='replan'){bank();const now=new Date().setHours(0,0,0,0);S.days=Math.max(1,S.days-Math.max(0,Math.round((now-S.start)/864e5)));S.start=now;top=true}
+  if(a==='reset'){if(sure){S=fresh();sure=false;top=true}else sure=true}
+  draw();
+  if(S.step===0)typed.forEach((x,n)=>{const box=document.getElementById('t'+n);if(box&&x)box.value=x});
+  scrollTo(0,top?0:y);
+  if(a==='topics'||(a==='next'&&S.step===4))topics()});
+draw();
+draw();
+const $=id=>document.getElementById(id),dk=d=>d.toDateString();
+function info(){
+  const subs=S.subs.filter(s=>s.ch.length),B=build(),full={};
+  {const all={},done={};B.days.forEach(d=>d.items.forEach((t,n)=>{if(!t.id)return;all[t.id]=(all[t.id]||0)+1;if(S.tick[d.d+'-'+n])done[t.id]=(done[t.id]||0)+1}));B.queue.forEach(({id})=>full[id]=!B.left.has(id)&&done[id]===all[id])}
+  const rows=S.subs.map((s,i)=>({name:s.name||'Subject '+(i+1),n:s.ch.length,d:s.ch.filter((c,j)=>c.done||full[i+'.'+j]).length})).filter(r=>r.n);
+  const n=rows.reduce((a,r)=>a+r.n,0),d=rows.reduce((a,r)=>a+r.d,0),log=S.log||{};
+  const week=[6,5,4,3,2,1,0].map(k=>{const x=new Date();x.setDate(x.getDate()-k);return{day:'SMTWTFS'[x.getDay()],m:log[dk(x)]||0}});
+  let streak=0;const x=new Date();if(!log[dk(x)])x.setDate(x.getDate()-1);while(log[dk(x)]>0){streak++;x.setDate(x.getDate()-1)}
+  return{B,rows,n,d,pct:n?Math.round(d/n*100):0,week,streak,hours:(week.reduce((a,w)=>a+w.m,0)/60).toFixed(1)};
+}
+const meters=r=>r.length?r.map(x=>{const p=Math.round(x.d/x.n*100);return'<div class="line"><span>'+esc(x.name)+'</span><b>'+p+'%</b></div><div class="meter"><i style="width:'+p+'%"></i></div>'}).join(''):'<p class="soft">Add your chapters to see progress.</p>';
+const card=(c,title,text,go,btn)=>'<div class="card" style="--c:'+c+'"><h2>'+title+'</h2>'+text+(go?'<button data-go="'+go+'">'+btn+' →</button>':'')+'</div>';
+function dash(){
+  const I=info(),today=Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-S.start)/864e5+.5));
+  const next=S.step===4?I.B.days.slice(today,today+7).map(d=>{const s=[...new Set(d.items.filter(t=>t.s).map(t=>t.s))],date=new Date(S.start);date.setDate(date.getDate()+d.d-1);return'<div class="line"><b>'+date.toLocaleDateString('en-GB',{weekday:'short'})+'</b><span style="flex:1">'+esc(s.join(', ')||'Revision')+'</span><span>'+S.hours+' h</span></div>'}).join(''):'';
+  const stat=(c,l,v,s)=>'<div style="--c:'+c+'">'+l+'<b>'+v+'</b><small>'+s+'</small></div>';
+  $('home').innerHTML='<div class="hero"><div><h1>Welcome back! 👋</h1><p>Past months are gone. Win today.</p><button class="go" data-go="plan">Start today’s plan</button></div><svg class="art" viewBox="0 0 200 120" aria-hidden="true"><circle cx="100" cy="60" r="56" fill="#24195a"/><rect x="38" y="88" width="90" height="14" rx="3" fill="#4d9fff"/><rect x="46" y="73" width="80" height="14" rx="3" fill="#ffb020"/><rect x="42" y="58" width="86" height="14" rx="3" fill="#35d49a"/><path d="M150 14c20 14 22 40 10 62h-20c-12-22-10-48 10-62z" fill="#eef0ff"/><circle cx="150" cy="40" r="8" fill="#8b6dff"/><path d="M140 62l-12 20 16-6M160 62l12 20-16-6" fill="#ff6b6b"/><path d="M143 78l7 24 7-24z" fill="#ffd84d"/></svg><div class="ring" style="--p:'+I.pct+'"><b>'+I.pct+'%</b></div></div><div class="stats">'+stat('#221a45','Pending chapters',I.n-I.d,'Across '+I.rows.length+' subjects')+stat('#10244a','Study hours',I.hours,'Last 7 days')+stat('#0c2e2e','Completed',I.d,'Chapters')+stat('#33270f','Progress',I.pct+'%','Overall')+'</div><div class="grid">'+
+  card('#181236','💬 AI Study Assistant','<p>Ask any doubt and get simple explanations.</p>','tutor','Ask a doubt')+
+  card('#0b2224','📅 Smart Backlog Planner',next||'<p>Get an hour-by-hour, topic-wise schedule.</p>','plan',next?'View full plan':'Make my plan')+
+  card('#0d1b3b','📝 Question Generator','<p>Practice questions for any chapter.</p>','quiz','Generate')+
+  card('#261f10','📊 Backlog Analysis',meters(I.rows),'stats','Detailed report')+
+  card('','Study streak 🔥','<p><b style="font-size:2rem">'+I.streak+'</b> days</p><div class="bars">'+I.week.map(w=>'<div><i style="height:'+Math.min(50,w.m/4)+'px"></i>'+w.day+'</div>').join('')+'</div>')+
+  card('','Recent activity',(S.act||[]).map(a=>'<p>'+esc(a)+'</p>').join('')||'<p class="soft">Nothing yet. Tick your first task.</p>')+
+  card('','Help and suggestions 💡','<p>Tell us what to improve.</p>','about','Open')+
+  card('#21164a','Need motivation? 💪','<p>Discipline today leads to success tomorrow. 🚀</p>')+'</div>';
+}
+function act(t){S.act=[t,...(S.act||[])].slice(0,4);save()}
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==id);
+  document.querySelectorAll('#side button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===id?'page':'false'));
+  if(id==='home')dash();
+  if(id==='quiz')$('subs').innerHTML=S.subs.map(s=>'<option value="'+esc(s.name)+'">').join('');
+  if(id==='stats'){const I=info(),weak=[...I.rows].sort((a,b)=>a.d/a.n-b.d/b.n)[0];$('stats').innerHTML='<div class="card"><h2>Backlog Analysis</h2>'+meters(I.rows)+(weak?'<p>Focus next on <b>'+esc(weak.name)+'</b>.</p><button class="go" id="deep">Get AI insights</button><p id="deepo" class="msg" hidden></p>':'')+'</div>'}
+  scrollTo(0,0);
+}
+const who=()=>'Class: '+(S.cls||'not given')+'. Exam: '+(S.exam||'none')+'. Use very simple words. ';
+async function run(btn,out,prompt){
+  btn.disabled=true;out.hidden=false;out.textContent='Thinking…';
+  try{out.textContent=await ai(who()+prompt);return true}catch(e){out.textContent=e.message||'AI is not available right now.';return false}finally{btn.disabled=false}
+}
+let selectedMinutes=25,left=selectedMinutes*60,timer=null;
+function showClock(){
+  $('clockv').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  $('clockbar').style.width=((selectedMinutes*60-left)/(selectedMinutes*60))*100+'%';
+  $('focus').textContent=timer?'Pause':'Start';
+}
+function halt(){clearInterval(timer);timer=null}
+function chooseMinutes(minutes){
+  if(timer)halt();
+  selectedMinutes=minutes;left=minutes*60;
+  document.querySelectorAll('.timer-preset').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.minutes)===minutes?'true':'false'));
+  showClock();
+}
+function startClock(){
+  timer=setInterval(()=>{left--;if(left<=0){halt();left=0;showClock();party();return}showClock()},1000);
+  showClock();
+}
+function party(){for(let k=0;k<18;k++){const s=document.createElement('span');s.className='pop';s.textContent=['🎉','⭐','✨','📘'][k%4];s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()*.4+'s';document.body.append(s);setTimeout(()=>s.remove(),2200)}}
+showClock();
+async function quiz(btn,s,c){
+  btn.disabled=true;$('mcq').textContent='Making your quiz…';$('qo').hidden=true;
+  try{const t=await ai(who()+'Write '+$('qn').value+' multiple choice questions on '+s+', chapter '+c+'. Reply with only a JSON array of {"q":question,"o":[4 options],"a":index of correct option from 0,"why":one short line}.');
+    const list=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1));let score=0,done=0;
+    $('mcq').innerHTML='<h3 id="score">Tap an answer</h3>'+list.map((x,i)=>'<div class="msg"><b>'+(i+1)+'. '+esc(x.q)+'</b>'+x.o.map((o,j)=>'<button class="opt" data-j="'+j+'">'+esc(o)+'</button>').join('')+'<small hidden>'+esc(x.why||'')+'</small></div>').join('');
+    [...$('mcq').querySelectorAll('.msg')].forEach((box,i)=>box.onclick=e=>{const b=e.target.closest('.opt');if(!b||box.dataset.done)return;box.dataset.done=1;done++;
+      const right=Number(list[i].a),ok=Number(b.dataset.j)===right;if(ok)score++;else b.classList.add('no');
+      box.querySelectorAll('.opt')[right]?.classList.add('yes');box.querySelector('small').hidden=false;
+      $('score').textContent='Score: '+score+' / '+list.length;if(done===list.length&&score===list.length)party()});
+    act('📝 Quiz: '+c)}
+  catch(x){$('mcq').textContent='Couldn’t make the quiz. Please try again.'}
+  btn.disabled=false;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go)go(b.dataset.go);
+  if(b.id==='send'){const q=$('ask').value.trim();if(!q)return;
+    const me=document.createElement('p'),out=document.createElement('p');me.className='msg me';out.className='msg';me.textContent=q;$('chat').append(me,out);$('ask').value='';
+    if(await run(b,out,'Explain step by step: '+q))act('💬 Asked: '+q.slice(0,60))}
+  if(b.classList.contains('timer-preset'))chooseMinutes(Number(b.dataset.minutes));
+  if(b.id==='setCustom'){
+    const minutes=Number($('customMinutes').value);
+    if(Number.isInteger(minutes)&&minutes>=1&&minutes<=180)chooseMinutes(minutes);
+    else $('customMinutes').focus();
+  }
+  if(b.id==='focus'){
+    if(timer)halt();else if(left>0)startClock();
+    showClock();
+  }
+  if(b.id==='stop'){halt();left=selectedMinutes*60;showClock()}
+  if(b.id==='gen'){const s=$('qs').value.trim(),c=$('qc').value.trim();
+    if(!c){$('qo').hidden=false;$('qo').textContent='Type a chapter name first.';return}
+    $('mcq').textContent='';
+    if($('qt').value==='MCQ')return quiz(b,s,c);
+    if(await run(b,$('qo'),'Write '+$('qn').value+' '+$('qt').value+' practice questions on '+s+', chapter '+c+'. Put all answers at the end. Plain text.'))act('📝 Questions: '+c)}
+  if(b.id==='deep')run(b,$('deepo'),'Analyse this backlog progress and give 3 short actions for today: '+JSON.stringify(info().rows).slice(0,3000));
+});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;
+  const[d,n]=k.split('-').map(Number),t=build().days.find(x=>x.d===d).items[n],key=dk(new Date());
+  S.log=S.log||{};S.log[key]=Math.max(0,(S.log[key]||0)+(e.target.checked?t.m:-t.m));
+  if(e.target.checked)party();
+  if(e.target.checked)act('✅ Completed: '+(t.x||'Revision'));else save();
+},true);
+const post=(path,data)=>fetch(AI_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+try{let id=localStorage.getItem('bb-id');if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('bb-id',id)}
+  const day=new Date().toDateString();if(localStorage.getItem('bb-seen')!==day)post('/visit',{id}).then(r=>{if(r.ok)localStorage.setItem('bb-seen',day)}).catch(()=>{})}catch(e){}
+$('fbsend').onclick=async()=>{const text=$('fb').value.trim(),m=$('fbmsg');if(!text){m.textContent='Write your suggestion first.';return}
+  m.textContent='Sending…';
+  try{if(!(await post('/feedback',{text})).ok)throw 0;m.textContent='Thank you! Your suggestion was sent.';$('fb').value=''}
+  catch(e){m.textContent='Couldn’t send. Please email it instead.'}};
+go('home');
+</script></body></html>
