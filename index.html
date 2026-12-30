@@ -129,17 +129,61 @@ function extractJSON(text,kind){
   if(start<0||end<start)throw new Error('The AI response was not valid JSON.');
   return JSON.parse(s.slice(start,end+1));
 }
-function validQuiz(list){
-  return Array.isArray(list)&&list.length>0&&list.every(x=>x&&typeof x.q==='string'&&x.q.trim()&&Array.isArray(x.o)&&x.o.length===4&&x.o.every(v=>typeof v==='string'&&v.trim())&&Number.isInteger(Number(x.a))&&Number(x.a)>=0&&Number(x.a)<4);
+function validQuiz(list,expected){
+  return Array.isArray(list)&&list.length===expected&&list.every(x=>
+    x&&typeof x.q==='string'&&x.q.trim().length>0&&x.q.length<=2000&&
+    Array.isArray(x.o)&&x.o.length===4&&x.o.every(v=>typeof v==='string'&&v.trim().length>0&&v.length<=500)&&
+    new Set(x.o.map(v=>v.trim().toLowerCase())).size===4&&
+    Number.isInteger(x.a)&&x.a>=0&&x.a<4&&
+    (x.why===undefined||(typeof x.why==='string'&&x.why.length<=1500)));
 }
-window.claude={use:async()=>AI_URL?{json:async p=>{const t=await ai(p);return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}}:null};
+window.claude={use:async()=>AI_URL?{json:async p=>extractJSON(await ai(p),'object')}:null};
 const KEY='backlog-buster-v1',app=document.getElementById('app');
 const PACE={easy:['I get it easily',75,45],some:['I need a little effort',135,60],hard:['I have to study very hard',195,75]};
 const COL=['#4b3fe4','#e8590c','#0c8599','#c2255c','#a66f00','#7048e8'];
-const fresh=()=>({step:0,subs:[{name:'',ch:[]}],days:30,hours:3,at:'17:00',pace:'some',cls:'',exam:'',teacher:'',start:0,tick:{}});
+const fresh=()=>({v:3,step:0,subs:[{name:'',ch:[]}],days:30,hours:3,at:'17:00',pace:'some',cls:'',exam:'',teacher:'',start:0,tick:{},done:{},log:{}});
+const makeId=()=>('ch-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9));
 let S=fresh(),err='',sure=false;
-try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
-if(S.v!==2){S.tick={};S.v=2}
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object'&&!Array.isArray(saved))S=Object.assign(fresh(),saved)}catch(e){}
+if(!Array.isArray(S.subs))S.subs=[{name:'',ch:[]}];
+const allChapterIds=new Set();
+S.subs=S.subs.slice(0,30).map((sub,i)=>{
+  sub=sub&&typeof sub==='object'?sub:{};
+  const chapters=Array.isArray(sub.ch)?sub.ch.slice(0,300):[];
+  return{name:typeof sub.name==='string'?sub.name.slice(0,100):'',ch:chapters.map(ch=>{
+    ch=ch&&typeof ch==='object'?ch:{};
+    let id=typeof ch.id==='string'&&ch.id.length<100?ch.id:'';
+    if(!id||allChapterIds.has(id))id=makeId();allChapterIds.add(id);
+    return{id,t:typeof ch.t==='string'?ch.t.slice(0,200):'',top:Array.isArray(ch.top)?ch.top.filter(x=>typeof x==='string').slice(0,20):[],q:Array.isArray(ch.q)?ch.q.filter(x=>typeof x==='string').slice(0,20):[],min:Number.isFinite(Number(ch.min))?Math.min(3600,Math.max(0,Number(ch.min))):0,done:!!ch.done};
+  })};
+});
+S.step=Number.isInteger(S.step)?Math.min(4,Math.max(0,S.step)):0;
+S.days=Number.isInteger(Number(S.days))?Math.min(365,Math.max(1,Number(S.days))):30;
+S.hours=Number.isFinite(Number(S.hours))?Math.min(12,Math.max(.5,Number(S.hours))):3;
+S.pace=PACE[S.pace]?S.pace:'some';
+S.at=/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(S.at)?S.at:'17:00';
+S.cls=typeof S.cls==='string'?S.cls.slice(0,50):'';
+S.exam=typeof S.exam==='string'?S.exam.slice(0,100):'';
+S.teacher=typeof S.teacher==='string'?S.teacher.slice(0,100):'';
+S.start=Number.isFinite(Number(S.start))?Number(S.start):0;
+S.tick=S.tick&&typeof S.tick==='object'&&!Array.isArray(S.tick)?S.tick:{};
+S.done=S.done&&typeof S.done==='object'&&!Array.isArray(S.done)?S.done:{};
+S.log=S.log&&typeof S.log==='object'&&!Array.isArray(S.log)?S.log:{};
+Object.keys(S.done).forEach(k=>{const v=Number(S.done[k]);if(!Number.isFinite(v)||v<0)delete S.done[k];else S.done[k]=Math.min(100000,v)});
+Object.keys(S.tick).forEach(k=>{if(typeof S.tick[k]!=='boolean')delete S.tick[k]});
+Object.keys(S.log).forEach(k=>{const v=Number(S.log[k]);if(!Number.isFinite(v)||v<0)delete S.log[k];else S.log[k]=Math.min(1440,v)});
+if(S.v!==3){
+  const migrated={...S.done};
+  S.subs.forEach((sub,i)=>sub.ch.forEach(ch=>{
+    const subject=sub.name||'Subject '+(i+1);
+    const matches=S.subs.flatMap((ss,si)=>ss.ch.map(cc=>({cc,subject:ss.name||'Subject '+(si+1)}))).filter(x=>x.subject===subject&&x.cc.t===ch.t);
+    if(matches.length&&matches[0].cc===ch)['1','0'].forEach(kind=>{
+      const oldKey=subject+'¦'+ch.t+'¦'+kind,newKey=ch.id+'¦'+(kind==='1'?'learn':'practice');
+      if(migrated[oldKey]!==undefined&&migrated[newKey]===undefined)migrated[newKey]=migrated[oldKey];
+    });
+  }));
+  S.done=migrated;S.v=3;
+}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hrs=m=>+(m/60).toFixed(2)+' h';
@@ -148,7 +192,7 @@ const rest=(d,n)=>n>=7&&d%7===0;
 const studyDays=n=>n-(n>=7?Math.floor(n/7):0);
 
 function build(){
-  const lists=S.subs.map((s,i)=>s.ch.map((c,j)=>({c,id:i+'.'+j,i,s:s.name||'Subject '+(i+1)})).filter(x=>!x.c.done));
+  const lists=S.subs.map((s,i)=>s.ch.map((c,j)=>({c,id:c.id||('legacy-'+i+'-'+j),i,s:s.name||'Subject '+(i+1)})).filter(x=>!x.c.done));
   const queue=[];
   for(let k=0;lists.some(l=>k<l.length);k++)lists.forEach(l=>l[k]&&queue.push(l[k]));
   const P=PACE[S.pace],tasks=[];
@@ -156,8 +200,14 @@ function build(){
     const top=q.c.top&&q.c.top.length?q.c.top:['Full chapter'],scale=q.c.min?q.c.min/195:1,each=m=>Math.max(5,Math.round(m*scale/top.length/5)*5);
     top.forEach((x,k)=>tasks.push({...q,x,learn:1,type:'Watch the lecture',m:each(P[1])},{...q,x,ask:q.c.q&&q.c.q[k],type:'Practise questions',m:each(P[2])}));
   });
-  const used={...(S.done||{})};let banked=0;
-  tasks.forEach(t=>{t.key=t.s+'¦'+t.c.t+'¦'+(t.learn?1:0);const u=Math.min(used[t.key]||0,t.m);used[t.key]-=u;t.m-=u;banked+=u});
+  const used={...(S.done||{})},chapterTotal={},chapterBanked={};let banked=0;
+  tasks.forEach(t=>{
+    t.key=t.id+'¦'+(t.learn?'learn':'practice');
+    chapterTotal[t.id]=(chapterTotal[t.id]||0)+t.m;
+    const u=Math.min(Math.max(0,Number(used[t.key])||0),t.m);
+    used[t.key]-=u;t.m-=u;banked+=u;
+    chapterBanked[t.id]=(chapterBanked[t.id]||0)+u;
+  });
   for(let k=tasks.length;k--;)if(!tasks[k].m)tasks.splice(k,1);
   const total=tasks.reduce((n,t)=>n+t.m,0),perStudy=S.hours*50,days=[];
   for(let d=1;d<=S.days;d++){
@@ -177,9 +227,16 @@ function build(){
     days.push({d,items,rev});
     if(rev&&!rest(d,S.days))break;
   }
-  let need=1;while(studyDays(need)*perStudy<total)need++;
-  return{queue,days,banked,total:total+banked,need,left:new Set(tasks.map(t=>t.id)),
-    perDay:Math.ceil(total/studyDays(S.days)/50*2)/2};
+  let need=1;while(studyDays(need)*perStudy<total&&need<10000)need++;
+  return{queue,days,banked,total:total+banked,need,left:new Set(tasks.map(t=>t.id)),chapterTotal,chapterBanked,
+    perDay:Math.ceil(total/Math.max(1,studyDays(S.days))/50*2)/2};
+}
+function completedChapterIds(B){
+  const completed={...(B.chapterBanked||{})};
+  B.days.forEach(day=>day.items.forEach((t,n)=>{
+    if(t.id&&t.key&&S.tick[day.d+'-'+n])completed[t.id]=(completed[t.id]||0)+t.m;
+  }));
+  return new Set(B.queue.filter(q=>(completed[q.id]||0)>=(B.chapterTotal[q.id]||Infinity)-0.001).map(q=>q.id));
 }
 function guide(ch,mins,left){
   const n=/^Class/i.test(S.cls)?parseInt(S.cls.replace(/\D/g,'')):99,lv=n<=5?0:n<=8?1:2;
@@ -203,11 +260,20 @@ async function topics(){
     for(let k=0;k<list.length;k+=4){
       const part=list.slice(k,k+4);
       const out=await sample.json('Class or course: '+(S.cls||'not given')+'. Exam: '+(S.exam||'not given')+'.\nFor each chapter give "min": realistic total minutes an average student of this class needs to learn and practise it, and "t": 3 to 6 [topic, question types to practise] pairs in textbook order (question types under 12 words). Keep any topics already given, in order. Reply with only a JSON object mapping each id to {"min":number,"t":[[topic,types]]}.\n'+JSON.stringify(part.map(x=>({id:x.id,subject:x.s,chapter:x.c.t,topics:x.c.top&&x.c.top.length?x.c.top:undefined}))));
+      if(!out||typeof out!=='object'||Array.isArray(out))throw new Error('Invalid topic response');
+      const checked=part.map(x=>{
+        const o=out[x.id];
+        if(!o||typeof o!=='object'||!Array.isArray(o.t)||o.t.length<3||o.t.length>6||
+           !o.t.every(p=>Array.isArray(p)&&p.length>=2&&typeof p[0]==='string'&&p[0].trim()&&typeof p[1]==='string'&&p[1].trim())||
+           !Number.isFinite(Number(o.min))||Number(o.min)<30||Number(o.min)>3600)throw new Error('Incomplete topic response');
+        return{x,o};
+      });
       bank();
-      part.forEach(x=>{const o=out[x.id];if(!o||!Array.isArray(o.t))return;
-        if(!(x.c.top&&x.c.top.length))x.c.top=o.t.slice(0,6).map(p=>String(p[0]));
-        x.c.q=x.c.top.map((_,n)=>String(o.t[n]&&o.t[n][1]||''));
-        if(+o.min){x.c.min=Math.min(900,Math.max(60,+o.min));}});
+      checked.forEach(({x,o})=>{
+        if(!(x.c.top&&x.c.top.length))x.c.top=o.t.map(p=>p[0].trim().slice(0,100));
+        x.c.q=x.c.top.map((_,n)=>String(o.t[n]&&o.t[n][1]||'').trim().slice(0,200));
+        x.c.min=Math.min(3600,Math.max(30,Number(o.min)));
+      });
     }
   }catch(e){note='Automatic topics aren’t available right now. You can type them yourself: tap Edit details, remove the chapter and add it as “Chapter: topic 1, topic 2”.'}
   busy=false;draw();
@@ -232,11 +298,11 @@ function view(){
 }
 
 function plan(){
-  const B=build(),done={},all={};let got=0;
-  B.days.forEach(day=>day.items.forEach((t,n)=>{if(!t.id)return;all[t.id]=(all[t.id]||0)+1;if(S.tick[day.d+'-'+n]){done[t.id]=(done[t.id]||0)+1;got+=t.m}}));
-  const full=id=>!B.left.has(id)&&done[id]===all[id];
-  got+=B.banked;
-  const pct=Math.round(got/B.total*100)||0;
+  const B=build(),completed=completedChapterIds(B);
+  const full=id=>completed.has(id);
+  const allChapters=S.subs.flatMap(s=>s.ch);
+  const completedCount=allChapters.filter(c=>c.done||completed.has(c.id)).length;
+  const pct=allChapters.length?Math.round(completedCount/allChapters.length*100):0;
   const msg=pct===100?'Backlog cleared. You did it! 🎉':pct>=60?'The finish line is close. 🚀':pct>=25?'Your pile is shrinking. Keep going! 💪':'Start with today’s first task. 🌱';
   const today=Math.floor((new Date().setHours(0,0,0,0)-S.start)/864e5+.5)+1;
   let h='<h1>Your comeback plan</h1><p class="note">Thinking about not having studied in the past won’t change anything. Start from now.</p><p class="soft">'+esc([S.cls,S.exam].filter(Boolean).join(', '))+'</p><div class="card"><b>'+pct+'% cleared. '+msg+'</b><progress max="100" value="'+pct+'"></progress><div class="tower">'+
@@ -273,7 +339,10 @@ async function suggest(i){
   if(!S.cls||!s.name.trim()){err='Choose your class and type the subject name first.';return draw()}
   err='Finding chapters…';draw();
   try{const t=await ai('List the chapters of '+s.name+' for '+S.cls+(S.exam?', exam '+S.exam:'')+' in textbook order. Reply with only a JSON array of chapter names.');
-    const names=extractJSON(t,'array');if(!Array.isArray(names))throw new Error('Invalid chapter list');names.filter(n=>typeof n==='string'&&n.trim()).slice(0,30).forEach(n=>{n=n.trim();if(!s.ch.some(c=>c.t===n))s.ch.push({t:n,top:[],done:false})});if(!names.length)throw new Error('Empty chapter list');
+    const names=extractJSON(t,'array');if(!Array.isArray(names))throw new Error('Invalid chapter list');
+    const clean=[...new Set(names.filter(n=>typeof n==='string'&&n.trim()).map(n=>n.trim().slice(0,200)))].slice(0,30);
+    if(!clean.length)throw new Error('Empty chapter list');
+    clean.forEach(n=>{if(!s.ch.some(c=>c.t.toLowerCase()===n.toLowerCase()))s.ch.push({id:makeId(),t:n,top:[],done:false})});
     err='Check these with your textbook. Remove wrong ones with ×.'}
   catch(e){err='Couldn’t get chapters. Please type them.'}
   draw();
@@ -294,7 +363,7 @@ app.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;
   draw();
   app.querySelectorAll('details').forEach(d=>d.open=open.includes(d.dataset.d));
   scrollTo(0,y)});
-function addFrom(i){const box=document.getElementById('t'+i);box.value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(line=>{const n=line.indexOf(':'),t=(n<0?line:line.slice(0,n)).trim(),top=n<0?[]:line.slice(n+1).split(',').map(x=>x.trim()).filter(Boolean);S.subs[i].ch.push({t,top,done:false})});box.value=''}
+function addFrom(i){const box=document.getElementById('t'+i);if(!box)return;box.value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(line=>{const n=line.indexOf(':'),t=(n<0?line:line.slice(0,n)).trim(),top=n<0?[]:line.slice(n+1).split(',').map(x=>x.trim()).filter(Boolean);if(t)S.subs[i].ch.push({id:makeId(),t,top,done:false})});box.value=''}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
   const{a,i,j,v}=b.dataset,y=scrollY;err='';let top=false;
   if(a==='suggest'){suggest(+i);return}
@@ -324,9 +393,8 @@ draw();
 draw();
 const $=id=>document.getElementById(id),dk=d=>d.toDateString();
 function info(){
-  const subs=S.subs.filter(s=>s.ch.length),B=build(),full={};
-  {const all={},done={};B.days.forEach(d=>d.items.forEach((t,n)=>{if(!t.id)return;all[t.id]=(all[t.id]||0)+1;if(S.tick[d.d+'-'+n])done[t.id]=(done[t.id]||0)+1}));B.queue.forEach(({id})=>full[id]=!B.left.has(id)&&done[id]===all[id])}
-  const rows=S.subs.map((s,i)=>({name:s.name||'Subject '+(i+1),n:s.ch.length,d:s.ch.filter((c,j)=>c.done||full[i+'.'+j]).length})).filter(r=>r.n);
+  const subs=S.subs.filter(s=>s.ch.length),B=build(),full=completedChapterIds(B);
+  const rows=S.subs.map((s,i)=>({name:s.name||'Subject '+(i+1),n:s.ch.length,d:s.ch.filter(c=>c.done||full.has(c.id)).length})).filter(r=>r.n);
   const n=rows.reduce((a,r)=>a+r.n,0),d=rows.reduce((a,r)=>a+r.d,0),log=S.log||{};
   const week=[6,5,4,3,2,1,0].map(k=>{const x=new Date();x.setDate(x.getDate()-k);return{day:'SMTWTFS'[x.getDay()],m:log[dk(x)]||0}});
   let streak=0;const x=new Date();if(!log[dk(x)])x.setDate(x.getDate()-1);while(log[dk(x)]>0){streak++;x.setDate(x.getDate()-1)}
@@ -367,13 +435,13 @@ async function run(btn,out,prompt){
   btn.disabled=true;out.hidden=false;out.textContent='Thinking…';
   try{out.textContent=await ai(who()+prompt);return true}catch(e){out.textContent=e.message||'AI is not available right now.';return false}finally{btn.disabled=false}
 }
-let selectedMinutes=25,left=selectedMinutes*60,timer=null;
+let selectedMinutes=25,left=selectedMinutes*60,timer=null,endAt=0;
 function showClock(){
   $('clockv').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
-  $('clockbar').style.width=((selectedMinutes*60-left)/(selectedMinutes*60))*100+'%';
+  $('clockbar').style.width=Math.max(0,Math.min(100,((selectedMinutes*60-left)/(selectedMinutes*60))*100))+'%';
   $('focus').textContent=timer?'Pause':'Start';
 }
-function halt(){clearInterval(timer);timer=null}
+function halt(){clearInterval(timer);timer=null;endAt=0}
 function chooseMinutes(minutes){
   if(timer)halt();
   selectedMinutes=minutes;left=minutes*60;
@@ -381,7 +449,8 @@ function chooseMinutes(minutes){
   showClock();
 }
 function startClock(){
-  timer=setInterval(()=>{left--;if(left<=0){halt();left=0;showClock();party();return}showClock()},1000);
+  endAt=Date.now()+left*1000;
+  timer=setInterval(()=>{left=Math.max(0,Math.ceil((endAt-Date.now())/1000));if(left<=0){halt();left=0;showClock();party();return}showClock()},250);
   showClock();
 }
 function party(){for(let k=0;k<18;k++){const s=document.createElement('span');s.className='pop';s.textContent=['🎉','⭐','✨','📘'][k%4];s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()*.4+'s';document.body.append(s);setTimeout(()=>s.remove(),2200)}}
@@ -389,7 +458,7 @@ showClock();
 async function quiz(btn,s,c){
   btn.disabled=true;$('mcq').textContent='Making your quiz…';$('qo').hidden=true;
   try{const t=await ai(who()+'Create exactly '+$('qn').value+' original '+(S.exam?'exam-relevant ':'')+'multiple-choice practice questions for subject '+(s||'not specified')+', chapter '+c+'. Use a balanced mix of conceptual and application questions at the student\'s stated level. Ensure every question has exactly four distinct options and exactly one unambiguously correct answer. Check all calculations and the answer index carefully. Do not include questions outside the named chapter. Return ONLY a valid JSON array; each item must have keys q (question string), o (array of exactly four option strings), a (zero-based integer index of the correct option), and why (brief explanation of the correct answer). No markdown fences or extra text.');
-    const list=extractJSON(t,'array');if(!validQuiz(list))throw new Error('The quiz response was incomplete or incorrectly formatted. Please generate it again.');let score=0,done=0;
+    const list=extractJSON(t,'array'),expected=Number($('qn').value);if(!validQuiz(list,expected))throw new Error('The quiz response did not contain the exact number of valid questions requested. Please generate it again.');let score=0,done=0;
     $('mcq').innerHTML='<h3 id="score">Tap an answer</h3>'+list.map((x,i)=>'<div class="msg"><b>'+(i+1)+'. '+esc(x.q)+'</b>'+x.o.map((o,j)=>'<button class="opt" data-j="'+j+'">'+esc(o)+'</button>').join('')+'<small hidden>'+esc(x.why||'')+'</small></div>').join('');
     [...$('mcq').querySelectorAll('.msg')].forEach((box,i)=>box.onclick=e=>{const b=e.target.closest('.opt');if(!b||box.dataset.done)return;box.dataset.done=1;done++;
       const right=Number(list[i].a),ok=Number(b.dataset.j)===right;if(ok)score++;else b.classList.add('no');
@@ -412,7 +481,8 @@ document.addEventListener('click',async e=>{
     else $('customMinutes').focus();
   }
   if(b.id==='focus'){
-    if(timer)halt();else if(left>0)startClock();
+    if(timer){left=Math.max(0,Math.ceil((endAt-Date.now())/1000));halt()}
+    else if(left>0)startClock();
     showClock();
   }
   if(b.id==='stop'){halt();left=selectedMinutes*60;showClock()}
@@ -424,17 +494,20 @@ document.addEventListener('click',async e=>{
   if(b.id==='deep')run(b,$('deepo'),'Analyse this backlog progress and give 3 short actions for today: '+JSON.stringify(info().rows).slice(0,3000));
 });
 document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;
-  const[d,n]=k.split('-').map(Number),t=build().days.find(x=>x.d===d).items[n],key=dk(new Date());
-  S.log=S.log||{};S.log[key]=Math.max(0,(S.log[key]||0)+(e.target.checked?t.m:-t.m));
+  const parts=k.split('-').map(Number),d=parts[0],n=parts[1],day=build().days.find(x=>x.d===d),t=day&&day.items[n];
+  if(!t){save();return}
+  const key=dk(new Date());S.log=S.log||{};
+  S.log[key]=Math.max(0,Math.min(1440,(Number(S.log[key])||0)+(e.target.checked?t.m:-t.m)));
   if(e.target.checked)party();
   if(e.target.checked)act('✅ Completed: '+(t.x||'Revision'));else save();
 },true);
 const post=(path,data)=>{const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);return fetch(AI_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:controller.signal}).finally(()=>clearTimeout(timeout))};
 try{let id=localStorage.getItem('bb-id');if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('bb-id',id)}
   const day=new Date().toDateString();if(localStorage.getItem('bb-seen')!==day)post('/visit',{id}).then(r=>{if(r.ok)localStorage.setItem('bb-seen',day)}).catch(()=>{})}catch(e){}
-$('fbsend').onclick=async()=>{const text=$('fb').value.trim(),m=$('fbmsg');if(!text){m.textContent='Write your suggestion first.';return}
-  m.textContent='Sending…';
+$('fbsend').onclick=async()=>{const btn=$('fbsend'),text=$('fb').value.trim(),m=$('fbmsg');if(!text){m.textContent='Write your suggestion first.';return}
+  if(btn.disabled)return;btn.disabled=true;m.textContent='Sending…';
   try{if(!(await post('/feedback',{text})).ok)throw 0;m.textContent='Thank you! Your suggestion was sent.';$('fb').value=''}
-  catch(e){m.textContent='Couldn’t send. Please email it instead.'}};
+  catch(e){m.textContent='Couldn’t send. Please email it instead.'}
+  finally{btn.disabled=false}};
 go('home');
 </script></body></html>
