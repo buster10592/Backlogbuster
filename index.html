@@ -98,8 +98,29 @@ main#app{padding:0;margin:0;max-width:720px}
 const AI_URL='https://backlog-ai.ansh105922.workers.dev';
 async function ai(prompt){
   if(!AI_URL)throw new Error('AI is not connected yet.');
-  const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt.slice(0,6000)})});
-  const d=await r.json();if(!r.ok)throw new Error(d.error);return d.text;
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
+  try{
+    const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:String(prompt).slice(0,6000)}),signal:controller.signal});
+    const raw=await r.text();
+    let d;
+    try{d=JSON.parse(raw)}catch(e){throw new Error(r.ok?'The AI service returned an unreadable response. Please try again.':'The AI server returned an error. Please try again later.')}
+    if(!r.ok)throw new Error(typeof d.error==='string'&&d.error.trim()?d.error:'The AI server is temporarily unavailable. Please try again.');
+    if(typeof d.text!=='string'||!d.text.trim())throw new Error('The AI service returned an empty answer. Please try again.');
+    return d.text.trim();
+  }catch(e){
+    if(e.name==='AbortError')throw new Error('The AI request took too long (25 seconds). Please try again.');
+    if(e instanceof TypeError)throw new Error('Could not connect to the AI service. Check your internet connection.');
+    throw e;
+  }finally{clearTimeout(timeout)}
+}
+function extractJSON(text,kind){
+  const s=String(text||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+  const start=s.indexOf(kind==='array'?'[':'{'),end=s.lastIndexOf(kind==='array'?']':'}');
+  if(start<0||end<start)throw new Error('The AI response was not valid JSON.');
+  return JSON.parse(s.slice(start,end+1));
+}
+function validQuiz(list){
+  return Array.isArray(list)&&list.length>0&&list.every(x=>x&&typeof x.q==='string'&&x.q.trim()&&Array.isArray(x.o)&&x.o.length===4&&x.o.every(v=>typeof v==='string'&&v.trim())&&Number.isInteger(Number(x.a))&&Number(x.a)>=0&&Number(x.a)<4);
 }
 window.claude={use:async()=>AI_URL?{json:async p=>{const t=await ai(p);return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}}:null};
 const KEY='backlog-buster-v1',app=document.getElementById('app');
@@ -242,7 +263,7 @@ async function suggest(i){
   if(!S.cls||!s.name.trim()){err='Choose your class and type the subject name first.';return draw()}
   err='Finding chapters…';draw();
   try{const t=await ai('List the chapters of '+s.name+' for '+S.cls+(S.exam?', exam '+S.exam:'')+' in textbook order. Reply with only a JSON array of chapter names.');
-    JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1)).slice(0,30).forEach(n=>{n=String(n);if(!s.ch.some(c=>c.t===n))s.ch.push({t:n,top:[],done:false})});
+    const names=extractJSON(t,'array');if(!Array.isArray(names))throw new Error('Invalid chapter list');names.filter(n=>typeof n==='string'&&n.trim()).slice(0,30).forEach(n=>{n=n.trim();if(!s.ch.some(c=>c.t===n))s.ch.push({t:n,top:[],done:false})});if(!names.length)throw new Error('Empty chapter list');
     err='Check these with your textbook. Remove wrong ones with ×.'}
   catch(e){err='Couldn’t get chapters. Please type them.'}
   draw();
@@ -326,7 +347,7 @@ function go(id){
   if(id==='stats'){const I=info(),weak=[...I.rows].sort((a,b)=>a.d/a.n-b.d/b.n)[0];$('stats').innerHTML='<div class="card"><h2>Backlog Analysis</h2>'+meters(I.rows)+(weak?'<p>Focus next on <b>'+esc(weak.name)+'</b>.</p><button class="go" id="deep">Get AI insights</button><p id="deepo" class="msg" hidden></p>':'')+'</div>'}
   scrollTo(0,0);
 }
-const who=()=>'Class: '+(S.cls||'not given')+'. Exam: '+(S.exam||'none')+'. Use very simple words. ';
+const who=()=>'Class: '+(S.cls||'not given')+'. Exam: '+(S.exam||'none')+'. Use clear, simple words. Be accurate, show the reasoning in a logical order for study questions, define symbols, and say when something is uncertain instead of guessing. ';
 async function run(btn,out,prompt){
   btn.disabled=true;out.hidden=false;out.textContent='Thinking…';
   try{out.textContent=await ai(who()+prompt);return true}catch(e){out.textContent=e.message||'AI is not available right now.';return false}finally{btn.disabled=false}
@@ -353,14 +374,14 @@ showClock();
 async function quiz(btn,s,c){
   btn.disabled=true;$('mcq').textContent='Making your quiz…';$('qo').hidden=true;
   try{const t=await ai(who()+'Write '+$('qn').value+' multiple choice questions on '+s+', chapter '+c+'. Reply with only a JSON array of {"q":question,"o":[4 options],"a":index of correct option from 0,"why":one short line}.');
-    const list=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1));let score=0,done=0;
+    const list=extractJSON(t,'array');if(!validQuiz(list))throw new Error('The quiz response was incomplete or incorrectly formatted. Please generate it again.');let score=0,done=0;
     $('mcq').innerHTML='<h3 id="score">Tap an answer</h3>'+list.map((x,i)=>'<div class="msg"><b>'+(i+1)+'. '+esc(x.q)+'</b>'+x.o.map((o,j)=>'<button class="opt" data-j="'+j+'">'+esc(o)+'</button>').join('')+'<small hidden>'+esc(x.why||'')+'</small></div>').join('');
     [...$('mcq').querySelectorAll('.msg')].forEach((box,i)=>box.onclick=e=>{const b=e.target.closest('.opt');if(!b||box.dataset.done)return;box.dataset.done=1;done++;
       const right=Number(list[i].a),ok=Number(b.dataset.j)===right;if(ok)score++;else b.classList.add('no');
       box.querySelectorAll('.opt')[right]?.classList.add('yes');box.querySelector('small').hidden=false;
       $('score').textContent='Score: '+score+' / '+list.length;if(done===list.length&&score===list.length)party()});
     act('📝 Quiz: '+c)}
-  catch(x){$('mcq').textContent='Couldn’t make the quiz. Please try again.'}
+  catch(x){$('mcq').textContent=x.message||'Couldn’t make the quiz. Please try again.'}
   btn.disabled=false;
 }
 document.addEventListener('click',async e=>{
@@ -393,7 +414,7 @@ document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;
   if(e.target.checked)party();
   if(e.target.checked)act('✅ Completed: '+(t.x||'Revision'));else save();
 },true);
-const post=(path,data)=>fetch(AI_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+const post=(path,data)=>{const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);return fetch(AI_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:controller.signal}).finally(()=>clearTimeout(timeout))};
 try{let id=localStorage.getItem('bb-id');if(!id){id=Date.now().toString(36)+Math.random().toString(36).slice(2);localStorage.setItem('bb-id',id)}
   const day=new Date().toDateString();if(localStorage.getItem('bb-seen')!==day)post('/visit',{id}).then(r=>{if(r.ok)localStorage.setItem('bb-seen',day)}).catch(()=>{})}catch(e){}
 $('fbsend').onclick=async()=>{const text=$('fb').value.trim(),m=$('fbmsg');if(!text){m.textContent='Write your suggestion first.';return}
